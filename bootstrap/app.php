@@ -1,8 +1,8 @@
 <?php
 
+use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureUserCanViewReports;
 use App\Http\Middleware\EnsureUserIsSuperuser;
-use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\LogClientAgent;
 use App\Http\Middleware\RestrictAnnouncementUser;

@@ -1,10 +1,10 @@
 <?php
 
+use App\Http\Controllers\AssetController;
+use App\Http\Controllers\AssetMasterController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\Auth\RegisteredUserController;
-use App\Http\Controllers\AssetController;
-use App\Http\Controllers\AssetMasterController;
 use App\Http\Controllers\ClientErrorController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FeatureManagementController;
@@ -19,6 +19,7 @@ use App\Http\Controllers\TicketController;
 use App\Http\Controllers\UserManagement\AnnouncementSettingsController;
 use App\Http\Controllers\UserManagement\RegistrationApprovalController;
 use App\Http\Controllers\UserManagement\UserManagementController;
+use App\Http\Middleware\EnsureFeatureAccess;
 use Illuminate\Support\Facades\Route;
 
 // Diagnostik error dari WebView kiosk; ditulis ke log server.
@@ -35,7 +36,7 @@ Route::middleware('guest')->group(function () {
         ->name('register.store');
 });
 
-Route::middleware(['auth', \App\Http\Middleware\EnsureFeatureAccess::class])->group(function () {
+Route::middleware(['auth', EnsureFeatureAccess::class])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('home');
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 

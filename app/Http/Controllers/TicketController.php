@@ -11,10 +11,10 @@ use App\Notifications\TicketNotification;
 use App\Services\TicketAnnouncementService;
 use App\Services\TriscoTicketSync;
 use App\Support\TriscoDate;
-
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -417,7 +417,7 @@ class TicketController extends Controller
     /**
      * Nomor urut harian: tiket pertama setiap hari dimulai dari 1.
      *
-     * @param  \Illuminate\Support\Collection<int, Ticket>  $tickets
+     * @param  Collection<int, Ticket>  $tickets
      * @return array<int, int>
      */
     private function dailyQueueNumbers($tickets): array

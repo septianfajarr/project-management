@@ -260,7 +260,7 @@ class TriscoTicketSync
             return 'updated';
         }
 
-        $ticket = new Ticket();
+        $ticket = new Ticket;
         $ticket->forceFill([
             ...$attributes,
             'priority' => Ticket::PRIORITY_MEDIUM,
