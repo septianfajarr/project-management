@@ -1,0 +1,392 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source "../**/*.blade.php";
+@source "../**/*.js";
+@source "../**/*.ts";
+@source "../**/*.tsx";
+@source "../**/*.vue";
+
+@theme {
+    /* Tema 5 gradasi biru TRISCO: sky -> navy #003876 */
+    --color-brand-50: #f0f6fc;
+    --color-brand-100: #d9e8f5;
+    --color-brand-300: #7fa8d4;
+    --color-brand-600: #1d5fa8;
+    --color-brand-900: #003876;
+
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@layer base {
+    input::placeholder,
+    textarea::placeholder {
+        color: #475569;
+        font-style: italic;
+        opacity: 1;
+    }
+
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    select:not(:disabled),
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    label[for] {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input[type='checkbox']:disabled,
+    input[type='radio']:disabled,
+    [aria-disabled='true'] {
+        cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@layer components {
+    @keyframes drawer-in {
+        from {
+            transform: translateX(100%);
+        }
+        to {
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes auth-form-enter {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .auth-form-enter {
+        animation: auth-form-enter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .select-chevron {
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23003876' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-position: right 0.625rem center;
+        background-repeat: no-repeat;
+        background-size: 1rem;
+    }
+
+    /* Kanvas aplikasi: gradasi lima level biru TRISCO. */
+    .app-canvas {
+        background-image: linear-gradient(
+            135deg,
+            var(--color-brand-50) 0%,
+            var(--color-brand-100) 45%,
+            var(--color-brand-300) 70%,
+            var(--color-brand-600) 88%,
+            var(--color-brand-900) 100%
+        );
+    }
+
+    /* Area yang tetap bisa digeser tapi tanpa scrollbar terlihat. */
+    .no-scrollbar {
+        scrollbar-width: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+@keyframes loading-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes loading-scan {
+    0%,
+    100% {
+        transform: translateY(-10px);
+        opacity: 0.25;
+    }
+    50% {
+        transform: translateY(10px);
+        opacity: 1;
+    }
+}
+
+@keyframes queue-call-enter {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes queue-call-leave {
+    0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    }
+    16% {
+        opacity: 1;
+        transform: translate3d(14px, -6px, 0) rotate(1.2deg) scale(1.02);
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(calc(100% + 5rem), -18px, 0) rotate(5deg) scale(0.96);
+    }
+}
+
+@keyframes queue-idle-enter {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* Kiosk: masuk dari baris antrian ke kotak calling, keluar seperti ditarik. */
+.queue-call-enter {
+    animation: queue-call-enter 480ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+}
+
+.queue-call-leave {
+    animation: queue-call-leave 650ms cubic-bezier(0.45, 0, 0.2, 1) both;
+    pointer-events: none;
+}
+
+.queue-idle-enter {
+    animation: queue-idle-enter 320ms ease-out both;
+}
+
+.queue-ghost {
+    will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .queue-call-enter,
+    .queue-idle-enter {
+        animation: none;
+    }
+
+    .queue-call-leave {
+        animation-duration: 160ms;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Dark mode: navy dingin dengan aksen gradasi biru.                    */
+/* ------------------------------------------------------------------ */
+
+.dark {
+    color-scheme: dark;
+
+    /* Skala netral dibalik: 50 = permukaan gelap, 900 = teks terang. */
+    --color-slate-50: #0b1420;
+    --color-slate-100: #111d2c;
+    --color-slate-200: #1f3046;
+    --color-slate-300: #2e4560;
+    --color-slate-400: #5b7695;
+    --color-slate-500: #8fa6bf;
+    --color-slate-600: #b3c4d6;
+    --color-slate-700: #d1dbe5;
+    --color-slate-800: #e6ecf2;
+    --color-slate-900: #f4f8fb;
+
+    /* Aksen biru untuk tema gelap. */
+    --color-brand-50: #0c2036;
+    --color-brand-100: #12304e;
+    --color-brand-300: #2f6fa5;
+    --color-brand-600: #60a5fa;
+    --color-brand-900: #1e3a8a;
+}
+
+/* Permukaan putih jadi gelap; teks putih di atas merah tetap putih. */
+.dark .bg-white {
+    background-color: #0b1420;
+}
+
+.dark .bg-white\/85 {
+    background-color: rgb(11 20 32 / 0.85);
+}
+
+.dark .bg-white\/80 {
+    background-color: rgb(11 20 32 / 0.8);
+}
+
+.dark .bg-white\/70 {
+    background-color: rgb(11 20 32 / 0.7);
+}
+
+.dark .bg-white\/60 {
+    background-color: rgb(11 20 32 / 0.6);
+}
+
+/* Teks brand di atas permukaan gelap harus terang. */
+.dark .text-brand-900 {
+    color: #eaf2fb;
+}
+
+.dark .text-brand-100 {
+    color: #dbeafe;
+}
+
+.dark .focus-visible\:outline-brand-900:focus-visible {
+    outline-color: #93c5fd;
+}
+
+/* Tombol biru solid tetap butuh teks putih yang kontras. */
+.dark .bg-brand-600 {
+    background-color: #1d4ed8;
+}
+
+.dark .hover\:bg-brand-600:hover {
+    background-color: #1e40af;
+}
+
+/* Backdrop modal dibuat lebih gelap, bukan biru transparan. */
+.dark .bg-brand-900\/25 {
+    background-color: rgb(2 6 14 / 0.6);
+}
+
+.dark .bg-brand-900\/40 {
+    background-color: rgb(2 6 14 / 0.7);
+}
+
+/* Gradasi kanvas versi gelap dengan aksen biru.
+   Posisi stop sama dengan versi terang: 0 / 45 / 70 / 88 / 100%. */
+.dark .app-canvas {
+    background-image: linear-gradient(
+        135deg,
+        #050b14 0%,
+        #071426 45%,
+        #0a1f38 70%,
+        #0d2d52 88%,
+        #103d6e 100%
+    );
+}
+
+/* Warna semantik (error, warning, sukses, info) di mode gelap. */
+.dark .bg-red-50 {
+    background-color: #2a0d10;
+}
+
+.dark .bg-red-100 {
+    background-color: #3a1116;
+}
+
+.dark .hover\:bg-red-50:hover {
+    background-color: #2a0d10;
+}
+
+.dark .hover\:bg-red-100:hover {
+    background-color: #3a1116;
+}
+
+.dark .text-red-600,
+.dark .text-red-700,
+.dark .text-red-800 {
+    color: #fca5a5;
+}
+
+.dark .ring-red-200 {
+    --tw-ring-color: #7f1d1d;
+}
+
+.dark .bg-amber-50 {
+    background-color: #2a1a06;
+}
+
+.dark .bg-amber-50\/40 {
+    background-color: rgb(42 26 6 / 0.4);
+}
+
+.dark .bg-amber-100 {
+    background-color: #3a2508;
+}
+
+.dark .text-amber-700,
+.dark .text-amber-800,
+.dark .text-amber-900 {
+    color: #fcd34d;
+}
+
+.dark .ring-amber-200 {
+    --tw-ring-color: #78350f;
+}
+
+.dark .bg-green-50 {
+    background-color: #0b1f14;
+}
+
+.dark .bg-green-100 {
+    background-color: #12301f;
+}
+
+.dark .text-green-700,
+.dark .text-green-800 {
+    color: #86efac;
+}
+
+.dark .ring-green-200 {
+    --tw-ring-color: #14532d;
+}
+
+.dark .bg-emerald-50 {
+    background-color: #08221a;
+}
+
+.dark .bg-emerald-100 {
+    background-color: #0d2c22;
+}
+
+.dark .hover\:bg-emerald-100:hover {
+    background-color: #0d2c22;
+}
+
+.dark .text-emerald-700 {
+    color: #6ee7b7;
+}
+
+.dark .bg-sky-50 {
+    background-color: #0a1c26;
+}
+
+.dark .bg-sky-100 {
+    background-color: #0d2836;
+}
+
+.dark .text-sky-600,
+.dark .text-sky-800,
+.dark .text-sky-900 {
+    color: #7dd3fc;
+}
+
+.dark .ring-sky-200 {
+    --tw-ring-color: #0c4a6e;
+}

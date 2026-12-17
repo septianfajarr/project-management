@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiosk Diagnostic</title>
+<style>
+    body { margin: 0; padding: 24px; background: #003876; color: #fff; font: 16px/1.5 monospace; }
+    h1 { margin: 0 0 16px; font-size: 26px; }
+    table { width: 100%; max-width: 1100px; border-collapse: collapse; }
+    td { padding: 5px 8px; border-bottom: 1px solid rgba(255,255,255,.2); vertical-align: top; }
+    td:first-child { width: 240px; color: #cfe3ff; }
+    .ok { color: #7cfc9b; }
+    .bad { color: #ff8080; }
+    #ua { word-break: break-all; }
+    #error { display: none; margin-top: 16px; padding: 12px; background: rgba(255,0,0,.25); border: 1px solid #ff8080; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Kiosk Diagnostic</h1>
+<table>
+    <tr><td>URL</td><td id="url"></td></tr>
+    <tr><td>User agent</td><td id="ua"></td></tr>
+    <tr><td>Chrome / WebView</td><td id="chrome"></td></tr>
+    <tr><td>Android</td><td id="android"></td></tr>
+    <tr><td>Screen</td><td id="screen"></td></tr>
+    <tr><td>JS syntax</td><td id="syntax"></td></tr>
+    <tr><td>Runtime APIs</td><td id="apis"></td></tr>
+    <tr><td>CSS</td><td id="css"></td></tr>
+</table>
+<div id="error"></div>
+<script>
+(function () {
+    function el(id) { return document.getElementById(id); }
+
+    function badge(ok) {
+        return ok ? '<span class="ok">OK</span>' : '<span class="bad">NO</span>';
+    }
+
+    function list(items) {
+        var out = [];
+        for (var i = 0; i < items.length; i++) {
+            out.push(items[i][0] + ' ' + badge(items[i][1]));
+        }
+        return out.join(' &nbsp; ');
+    }
+
+    function can(code) {
+        try { eval(code); return true; } catch (e) { return false; }
+    }
+
+    var ua = navigator.userAgent;
+    var chrome = /Chrome\/([0-9]+)/.exec(ua);
+    var android = /Android ([0-9.]+)/.exec(ua);
+
+    el('url').textContent = location.href;
+    el('ua').textContent = ua;
+    el('chrome').textContent = chrome ? 'Chromium ' + chrome[1] : 'tidak terdeteksi';
+    el('android').textContent = android ? 'Android ' + android[1] : 'bukan Android';
+    el('screen').textContent = screen.width + 'x' + screen.height + ' · viewport ' + window.innerWidth + 'x' + window.innerHeight + ' · dpr ' + (window.devicePixelRatio || 1);
+
+    el('syntax').innerHTML = list([
+        ['arrow', can('var f = () => 1; f();')],
+        ['template', can('var s = `x`; s;')],
+        ['optional-chain', can('var o = {}; o?.a;')],
+        ['nullish', can('var n = null; n ?? 1;')],
+        ['class-fields', can('class A { x = 1; } new A().x;')],
+        ['spread-object', can('var o = { ...{a:1} }; o.a;')],
+        ['async-await', can('async function f() { await 1; }')]
+    ]);
+
+    el('apis').innerHTML = list([
+        ['Promise', typeof Promise !== 'undefined'],
+        ['fetch', typeof fetch !== 'undefined'],
+        ['structuredClone', typeof structuredClone !== 'undefined'],
+        ['Object.hasOwn', typeof Object.hasOwn !== 'undefined'],
+        ['Array.at', typeof [].at !== 'undefined'],
+        ['crypto.randomUUID', !!(window.crypto && crypto.randomUUID)],
+        ['ResizeObserver', typeof ResizeObserver !== 'undefined'],
+        ['IntersectionObserver', typeof IntersectionObserver !== 'undefined']
+    ]);
+
+    el('css').innerHTML = list([
+        ['grid', window.CSS && CSS.supports && CSS.supports('display', 'grid')],
+        ['dvh', window.CSS && CSS.supports && CSS.supports('height', '100dvh')],
+        ['oklch', window.CSS && CSS.supports && CSS.supports('color', 'oklch(0.5 0.1 200)')],
+        ['color-mix', window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in oklab, red, blue)')]
+    ]);
+
+    window.onerror = function (message, source, line, column) {
+        var box = el('error');
+        box.style.display = 'block';
+        box.textContent += message + '\n  ' + source + ':' + line + ':' + column + '\n';
+    };
+})();
+</script>
+</body>
+</html>
