@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Asset;
+use App\Models\AssetCategory;
+use App\Models\AssetSubCategory;
 use App\Models\Department;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,6 +19,16 @@ class AssetManagementTest extends TestCase
     private function superuser(): User
     {
         return User::factory()->superuser()->create();
+    }
+
+    private function masterData(): void
+    {
+        $computer = AssetCategory::create(['name' => 'Computer']);
+        AssetSubCategory::create([
+            'asset_category_id' => $computer->id,
+            'code' => 'LAP',
+            'name' => 'Laptop',
+        ]);
     }
 
     /**
@@ -61,18 +73,37 @@ class AssetManagementTest extends TestCase
                 ->has('searchFields', 7));
     }
 
-    public function test_non_superusers_cannot_access_assets(): void
+    public function test_asset_access_follows_the_feature_and_role(): void
     {
-        foreach ([User::ROLE_MANAGER, User::ROLE_STAFF, User::ROLE_OPERATOR] as $role) {
-            $user = User::factory()->create(['role' => $role]);
+        $department = Department::create(['name' => 'IT']);
+        $asset = Asset::create($this->payload());
 
-            $this->actingAs($user)->get('/settings/assets')->assertForbidden();
-        }
+        // Tanpa fitur Assets tidak boleh masuk.
+        $withoutFeature = User::factory()->create(['role' => User::ROLE_STAFF, 'features' => []]);
+        $this->actingAs($withoutFeature)->get('/settings/assets')->assertForbidden();
+
+        // Staff boleh lihat dan edit, tetapi tidak boleh hapus.
+        $staff = User::factory()->create(['role' => User::ROLE_STAFF]);
+        $this->actingAs($staff)->get('/settings/assets')->assertOk();
+        $this->actingAs($staff)
+            ->patch("/settings/assets/{$asset->id}", $this->payload(['location' => 'Updated']))
+            ->assertRedirect();
+        $this->actingAs($staff)->delete("/settings/assets/{$asset->id}")->assertForbidden();
+
+        // Manager boleh hapus.
+        $manager = User::factory()->create([
+            'role' => User::ROLE_MANAGER,
+            'department_id' => $department->id,
+        ]);
+        $this->actingAs($manager)->delete("/settings/assets/{$asset->id}")->assertRedirect();
+
+        $this->assertDatabaseMissing('assets', ['id' => $asset->id]);
     }
 
     public function test_superuser_can_create_an_asset(): void
     {
         $department = Department::create(['name' => 'IT']);
+        $this->masterData();
 
         $this->actingAs($this->superuser())
             ->post('/settings/assets', $this->payload(['department_id' => $department->id]))
@@ -88,6 +119,7 @@ class AssetManagementTest extends TestCase
 
     public function test_asset_id_must_be_unique(): void
     {
+        $this->masterData();
         Asset::create($this->payload());
 
         $this->actingAs($this->superuser())
@@ -97,6 +129,7 @@ class AssetManagementTest extends TestCase
 
     public function test_superuser_can_update_an_asset(): void
     {
+        $this->masterData();
         $asset = Asset::create($this->payload());
 
         $this->actingAs($this->superuser())
@@ -169,6 +202,50 @@ class AssetManagementTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->has('assets', 1)
                 ->where('assets.0.assetId', 'EDP-AST-COM-002'));
+    }
+
+    public function test_category_and_sub_category_must_come_from_master_asset(): void
+    {
+        AssetCategory::create(['name' => 'Computer']);
+        $printer = AssetCategory::create(['name' => 'Printer']);
+        AssetSubCategory::create([
+            'asset_category_id' => $printer->id,
+            'code' => 'INK',
+            'name' => 'Inkjet',
+        ]);
+
+        $this->actingAs($this->superuser())
+            ->post('/settings/assets', $this->payload(['category' => 'Unknown', 'sub_category' => null]))
+            ->assertSessionHasErrors('category');
+
+        $this->actingAs($this->superuser())
+            ->post('/settings/assets', $this->payload(['category' => 'Computer', 'sub_category' => 'Inkjet']))
+            ->assertSessionHasErrors('sub_category');
+    }
+
+    public function test_superuser_can_view_the_asset_overview(): void
+    {
+        Asset::create($this->payload(['status' => Asset::STATUS_ACTIVE, 'printed_at' => null]));
+        Asset::create($this->payload([
+            'asset_id' => 'EDP-AST-COM-002',
+            'status' => Asset::STATUS_MAINTENANCE,
+            'printed_at' => now(),
+        ]));
+
+        $this->actingAs($this->superuser())
+            ->get('/settings/assets/overview')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Assets/Overview')
+                ->where('total', 2)
+                ->where('printed', 1)
+                ->where('statusCounts.0.status', Asset::STATUS_ACTIVE)
+                ->where('statusCounts.0.count', 1)
+                ->where('statusCounts.2.status', Asset::STATUS_MAINTENANCE)
+                ->where('statusCounts.2.count', 1)
+                ->has('categoryCounts')
+                ->has('departmentCounts')
+                ->has('recent', 2));
     }
 
     public function test_superuser_can_export_assets_as_excel(): void

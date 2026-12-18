@@ -1,8 +1,23 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { Dialog, DialogBackdrop, DialogPanel, Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
+import {
+    Bell,
+    Boxes,
+    Building,
+    ChartColumn,
+    ChevronDown,
+    FolderKanban,
+    Gauge,
+    LayoutDashboard,
+    Menu as MenuGlyph,
+    Settings,
+    Star,
+    Ticket,
+    Wrench,
+} from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import FlashToaster from '../components/FlashToaster';
-import { ChevronDownIcon, CloseIcon, LogoutIcon, MoonIcon, SunIcon, UserIcon } from '../components/ui/icons';
+import { CloseIcon, LogoutIcon, MoonIcon, SunIcon, UserIcon } from '../components/ui/icons';
 import TriscoLogo from '../components/TriscoLogo';
 import { roleLabel } from '../lib/labels';
 import { initialsOf } from '../lib/text';
@@ -316,7 +331,8 @@ function NavGroup({
 
 function ChevronIcon({ open }: { open: boolean }) {
     return (
-        <ChevronDownIcon
+        <ChevronDown
+            aria-hidden="true"
             className={`size-3.5 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
         />
     );
@@ -465,7 +481,7 @@ function NavLink({
                     {label}
                     {!collapsed && (
                         <span className="ml-auto shrink-0">
-                            <ChevronDownIcon className="size-3.5 -rotate-90" />
+                            <ChevronDown aria-hidden="true" className="size-3.5 -rotate-90" />
                         </span>
                     )}
                 </MenuButton>
@@ -535,11 +551,7 @@ function NavLink({
 }
 
 function StarIcon() {
-    return (
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-2.5">
-            <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9Z" />
-        </svg>
-    );
+    return <Star aria-hidden="true" className="size-2.5 fill-current" />;
 }
 
 function NotificationMenu({ notifications }: { notifications: SharedProps['notifications'] }) {
@@ -759,51 +771,76 @@ function getNavigation(
             },
             {
                 label: 'Administration',
-                items: isSuperuser
-                    ? [
-                          {
-                              label: 'Setting',
-                              href: '/settings',
-                              icon: <GearIcon />,
-                              available: has('settings'),
-                              children: [
-                                  ...(has('user_management')
-                                      ? [{ label: 'User control', href: '/user-management' }]
-                                      : []),
-                                  ...(has('announcement')
-                                      ? [
-                                            {
-                                                label: 'Announcement text',
-                                                href: '/user-management/announcement',
-                                            },
-                                        ]
-                                      : []),
-                                  ...(has('settings')
-                                      ? [{ label: 'Feature management', href: '/settings/features' }]
-                                      : []),
-                              ],
-                          },
-                          {
-                              label: 'Asset',
-                              href: '/settings/assets',
-                              icon: <AssetIcon />,
-                              available: has('settings'),
-                              children: [
-                                  { label: 'Master asset', href: '/settings/master-assets' },
-                                  { label: 'Data asset', href: '/settings/assets' },
-                              ],
-                          },
-                      ]
-                    : role === 'manager'
-                      ? [
-                            {
-                                label: 'Department',
-                                href: '/user-management',
-                                icon: <DepartmentIcon />,
-                                available: has('user_management'),
-                            },
-                        ]
-                      : [],
+                items: [
+                    ...(isSuperuser
+                        ? [
+                              {
+                                  label: 'Setting',
+                                  href: '/settings',
+                                  icon: <GearIcon />,
+                                  available: has('settings'),
+                                  children: [
+                                      ...(has('user_management')
+                                          ? [{ label: 'User control', href: '/user-management' }]
+                                          : []),
+                                      ...(has('announcement')
+                                          ? [
+                                                {
+                                                    label: 'Announcement text',
+                                                    href: '/user-management/announcement',
+                                                },
+                                            ]
+                                          : []),
+                                      ...(has('settings')
+                                          ? [{ label: 'Feature management', href: '/settings/features' }]
+                                          : []),
+                                  ],
+                              },
+                          ]
+                        : role === 'manager'
+                          ? [
+                                {
+                                    label: 'Department',
+                                    href: '/user-management',
+                                    icon: <DepartmentIcon />,
+                                    available: has('user_management'),
+                                },
+                            ]
+                          : []),
+                    ...(has('assets')
+                        ? [
+                              {
+                                  label: 'Asset',
+                                  href: '/settings/assets',
+                                  icon: <AssetIcon />,
+                                  available: true,
+                                  children: [
+                                      { label: 'Overview', href: '/settings/assets/overview' },
+                                      { label: 'Data asset', href: '/settings/assets' },
+                                      { label: 'Master asset', href: '/settings/master-assets' },
+                                  ],
+                              },
+                          ]
+                        : []),
+                    ...(has('maintenance')
+                        ? [
+                              {
+                                  label: 'Maintenance & inspection',
+                                  href: '/maintenance',
+                                  icon: <WrenchIcon />,
+                                  available: true,
+                                  children: [
+                                      { label: 'Overview', href: '/maintenance' },
+                                      { label: 'Doorlock checklist', href: '/maintenance/doorlock' },
+                                      { label: 'CCTV maintenance', href: '/maintenance/cctv' },
+                                      { label: 'PC physical maintenance', href: '/maintenance/pc-physical' },
+                                      { label: 'Change log & audit', href: '/maintenance/change-logs' },
+                                      { label: 'Checklist templates', href: '/maintenance/schedules' },
+                                  ],
+                              },
+                          ]
+                        : []),
+                ],
             },
         ],
     };
@@ -823,112 +860,47 @@ function navDestinations(navigation: ReturnType<typeof getNavigation>): NavItem[
         ]);
 }
 
-function Icon({ children }: { children: ReactNode }) {
-    return (
-        <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="size-5"
-        >
-            {children}
-        </svg>
-    );
-}
-
 function DashboardIcon() {
-    return (
-        <Icon>
-            <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
-            <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
-            <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
-            <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
-        </Icon>
-    );
+    return <LayoutDashboard aria-hidden="true" className="size-5" />;
 }
 
 function ProjectsIcon() {
-    return (
-        <Icon>
-            <path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h3l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z" />
-        </Icon>
-    );
+    return <FolderKanban aria-hidden="true" className="size-5" />;
 }
 
 function TicketIcon() {
-    return (
-        <Icon>
-            <path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4Z" />
-            <path d="M12 6v12" strokeDasharray="2 2" />
-        </Icon>
-    );
+    return <Ticket aria-hidden="true" className="size-5" />;
 }
 
 function ChartIcon() {
-    return (
-        <Icon>
-            <path d="M4 20h16" />
-            <path d="M7 20v-6M12 20V8M17 20v-9" />
-        </Icon>
-    );
+    return <ChartColumn aria-hidden="true" className="size-5" />;
 }
 
 function PerformanceIcon() {
-    return (
-        <Icon>
-            <path d="M4 14a8 8 0 0 1 16 0" />
-            <path d="M12 14l4-4" />
-            <circle cx="12" cy="14" r="1" />
-        </Icon>
-    );
+    return <Gauge aria-hidden="true" className="size-5" />;
 }
 
 function DepartmentIcon() {
-    return (
-        <Icon>
-            <path d="M4 20h16" />
-            <path d="M6 20V5.5A1.5 1.5 0 0 1 7.5 4h6A1.5 1.5 0 0 1 15 5.5V20" />
-            <path d="M15 9h2.5A1.5 1.5 0 0 1 19 10.5V20" />
-            <path d="M8.5 8h1M8.5 11.5h1M8.5 15h1M11.5 8h1M11.5 11.5h1M11.5 15h1" />
-        </Icon>
-    );
+    return <Building aria-hidden="true" className="size-5" />;
 }
 
-function GearIcon() {    return (
-        <Icon>
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z" />
-        </Icon>
-    );
+function GearIcon() {
+    return <Settings aria-hidden="true" className="size-5" />;
 }
 
 function AssetIcon() {
-    return (
-        <Icon>
-            <path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z" />
-            <path d="m4 7 8 4 8-4M12 11v10" />
-        </Icon>
-    );
+    return <Boxes aria-hidden="true" className="size-5" />;
+}
+
+function WrenchIcon() {
+    return <Wrench aria-hidden="true" className="size-5" />;
 }
 
 function MenuIcon() {
-    return (
-        <Icon>
-            <path d="M4 7h16M4 12h16M4 17h16" />
-        </Icon>
-    );
+    return <MenuGlyph aria-hidden="true" className="size-5" />;
 }
 
 function BellIcon() {
-    return (
-        <Icon>
-            <path d="M18 9a6 6 0 0 0-12 0c0 5-2 6-2 6h16s-2-1-2-6" />
-            <path d="M10 19a2 2 0 0 0 4 0" />
-        </Icon>
-    );
+    return <Bell aria-hidden="true" className="size-5" />;
 }
 

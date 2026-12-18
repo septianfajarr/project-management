@@ -1,5 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import AppLayout from '../../layouts/AppLayout';
+import PageHeader from '../../components/ui/PageHeader';
 import { type PerformanceSummary } from '../../types/performance';
 
 type Props = {
@@ -23,17 +24,15 @@ export default function Index({ period, summary }: Props) {
 
             <AppLayout>
                 <div className="flex h-full w-full flex-col gap-4">
-                    <div className="flex flex-wrap items-end justify-between gap-3">
-                        <div>
-                            <h1 className="text-xl font-semibold text-brand-900">Performance</h1>
-                            <p className="text-sm text-slate-700">
-                                Combined project and ticket performance for staff and operators.
-                            </p>
-                        </div>
-                        <span className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-brand-900 ring-1 ring-brand-100">
-                            {summary.scope}
-                        </span>
-                    </div>
+                    <PageHeader
+                        title="Performance"
+                        description="Combined project and ticket performance for staff and operators."
+                        actions={
+                            <span className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-brand-900 ring-1 ring-brand-100">
+                                {summary.scope}
+                            </span>
+                        }
+                    />
 
                     <div
                         role="group"

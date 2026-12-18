@@ -5,6 +5,7 @@ import Modal from '../../components/Modal';
 import Button from '../../components/ui/Button';
 import IconButton from '../../components/ui/IconButton';
 import SelectField from '../../components/ui/SelectField';
+import PageHeader from '../../components/ui/PageHeader';
 import { EditIcon, TrashIcon } from '../../components/ui/icons';
 import { cardBase, fieldInputClass } from '../../lib/styles';
 
@@ -141,12 +142,10 @@ export default function Master({ categories, subCategories }: Props) {
 
             <AppLayout contentClassName="no-scrollbar min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 2xl:p-8">
                 <div className="flex w-full flex-col gap-4">
-                    <div>
-                        <h1 className="text-xl font-semibold text-brand-900">Master asset</h1>
-                        <p className="text-sm text-slate-700">
-                            Data referensi kategori dan sub kategori untuk inventaris aset.
-                        </p>
-                    </div>
+                    <PageHeader
+                        title="Master asset"
+                        description="Category and sub category reference data for the asset inventory."
+                    />
 
                     <section className={cardBase}>
                         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">

@@ -56,11 +56,11 @@ export default function SelectField({
                     title={isFilter ? label : undefined}
                     className={cn(
                         isFilter
-                            ? 'inline-flex h-11 min-w-0 items-center gap-2 rounded-xl border border-brand-600 bg-white pl-4 pr-3 text-sm font-medium text-brand-900 outline-none transition hover:border-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900 dark:border-slate-500 dark:hover:border-slate-600'
-                            : 'select-chevron flex h-11 w-full items-center rounded-xl border bg-white pl-4 pr-9 text-left text-sm outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60',
+                            ? 'inline-flex h-11 min-w-0 items-center gap-2 rounded-md border border-slate-200 bg-transparent pl-3 pr-3 text-sm font-medium text-slate-700 shadow-sm outline-none transition duration-300 ease hover:border-slate-300 focus-visible:border-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/30 dark:border-slate-500 dark:hover:border-slate-600'
+                            : 'select-chevron flex h-11 w-full items-center rounded-md border bg-transparent pl-3 pr-9 text-left text-sm text-slate-700 shadow-sm outline-none transition duration-300 ease focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60',
                         !isFilter &&
-                            (invalid ? 'border-red-500' : 'border-brand-600 hover:border-brand-900 dark:border-slate-500 dark:hover:border-slate-600'),
-                        !isFilter && (selected ? 'text-brand-900' : 'italic text-slate-600 dark:text-slate-500'),
+                            (invalid ? 'border-red-500' : 'border-slate-200 hover:border-slate-300 dark:border-slate-500 dark:hover:border-slate-600'),
+                        !isFilter && (selected ? 'text-slate-700' : 'italic text-slate-400'),
                         buttonClassName,
                     )}
                 >

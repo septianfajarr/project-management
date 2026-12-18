@@ -4,11 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AssetRequest;
 use App\Models\Asset;
+use App\Models\AssetCategory;
+use App\Models\AssetSubCategory;
 use App\Models\Department;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -44,12 +48,74 @@ class AssetController extends Controller
             'assets' => $assets->map(fn (Asset $asset) => $this->row($asset))->values(),
             'filters' => $this->filters($request),
             'departments' => Department::query()->orderBy('name')->get(['id', 'name']),
-            'categories' => $this->distinct('category'),
-            'subCategories' => $this->distinct('sub_category'),
+            // Kategori dan sub kategori berasal dari Master asset.
+            'categories' => AssetCategory::query()
+                ->with(['subCategories:id,asset_category_id,code,name'])
+                ->orderBy('name')
+                ->get()
+                ->map(fn (AssetCategory $category) => [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'subCategories' => $category->subCategories
+                        ->map(fn (AssetSubCategory $subCategory) => [
+                            'id' => $subCategory->id,
+                            'code' => $subCategory->code,
+                            'name' => $subCategory->name,
+                        ])
+                        ->values(),
+                ]),
             'statuses' => Asset::STATUSES,
             'searchFields' => collect(self::SEARCH_FIELDS)
                 ->map(fn (string $label, string $value) => ['value' => $value, 'label' => $label])
                 ->values(),
+        ]);
+    }
+
+    public function overview(): Response
+    {
+        $total = Asset::query()->count();
+        $printed = Asset::query()->whereNotNull('printed_at')->count();
+        $byStatus = Asset::query()
+            ->select('status', DB::raw('count(*) as total'))
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $departmentNames = Department::query()->pluck('name', 'id');
+
+        return Inertia::render('Assets/Overview', [
+            'total' => $total,
+            'printed' => $printed,
+            'unprinted' => $total - $printed,
+            'statusCounts' => collect(Asset::STATUSES)
+                ->map(fn (string $status) => [
+                    'status' => $status,
+                    'count' => (int) ($byStatus[$status] ?? 0),
+                ])
+                ->values(),
+            'categoryCounts' => Asset::query()
+                ->select('category', DB::raw('count(*) as total'))
+                ->groupBy('category')
+                ->orderByDesc('total')
+                ->limit(8)
+                ->get()
+                ->map(fn ($row) => ['label' => $row->category, 'value' => (int) $row->total]),
+            'departmentCounts' => Asset::query()
+                ->select('department_id', DB::raw('count(*) as total'))
+                ->groupBy('department_id')
+                ->orderByDesc('total')
+                ->get()
+                ->map(fn ($row) => [
+                    'label' => $row->department_id
+                        ? ($departmentNames[$row->department_id] ?? 'Unknown')
+                        : 'Unassigned',
+                    'value' => (int) $row->total,
+                ]),
+            'recent' => Asset::query()
+                ->with('department:id,name')
+                ->latest('updated_at')
+                ->limit(5)
+                ->get()
+                ->map(fn (Asset $asset) => $this->row($asset)),
         ]);
     }
 
@@ -67,8 +133,10 @@ class AssetController extends Controller
         return back()->with('status', "Asset {$asset->asset_id} updated.");
     }
 
-    public function destroy(Asset $asset): RedirectResponse
+    public function destroy(Request $request, Asset $asset): RedirectResponse
     {
+        $user = $request->user();
+        abort_unless($user && ($user->isSuperuser() || $user->role === User::ROLE_MANAGER), 403);
         $assetId = $asset->asset_id;
         $asset->delete();
 

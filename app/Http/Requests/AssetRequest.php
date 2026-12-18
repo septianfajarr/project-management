@@ -3,6 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Models\Asset;
+use App\Models\AssetCategory;
+use App\Models\AssetSubCategory;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -10,7 +13,10 @@ class AssetRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isSuperuser() === true;
+        $user = $this->user();
+
+        return $user !== null
+            && ($user->isSuperuser() || $user->hasFeature(\App\Support\Features::ASSETS));
     }
 
     /**
@@ -23,8 +29,8 @@ class AssetRequest extends FormRequest
 
         return [
             'department_id' => ['nullable', 'integer', 'exists:departments,id'],
-            'category' => ['required', 'string', 'max:100'],
-            'sub_category' => ['nullable', 'string', 'max:100'],
+            'category' => ['required', 'string', 'max:100', Rule::exists('asset_categories', 'name')],
+            'sub_category' => ['nullable', 'string', 'max:100', Rule::exists('asset_sub_categories', 'name')],
             'plant' => ['nullable', 'string', 'max:100'],
             'asset_id' => [
                 'required',
@@ -52,5 +58,41 @@ class AssetRequest extends FormRequest
             'rev_date' => $this->input('rev_date') ?: null,
             'printed_at' => $this->input('printed_at') ?: null,
         ]);
+    }
+
+    /**
+     * Sub category harus milik category yang dipilih.
+     *
+     * @return array<int, callable>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $category = AssetCategory::query()->where('name', $this->input('category'))->first();
+                $subName = $this->input('sub_category');
+
+                if (! $category || ! $subName) {
+                    return;
+                }
+
+                $exists = AssetSubCategory::query()->where('name', $subName)->exists();
+                $belongs = AssetSubCategory::query()
+                    ->where('name', $subName)
+                    ->where('asset_category_id', $category->id)
+                    ->exists();
+
+                if ($exists && ! $belongs) {
+                    $validator->errors()->add(
+                        'sub_category',
+                        'The sub category does not belong to the selected category.',
+                    );
+                }
+            },
+        ];
     }
 }

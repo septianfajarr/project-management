@@ -10,6 +10,10 @@ final class Features
 
     public const QUEUE = 'queue';
 
+    public const ASSETS = 'assets';
+
+    public const MAINTENANCE = 'maintenance';
+
     public const REPORTS = 'reports';
 
     public const PERFORMANCE = 'performance';
@@ -33,6 +37,8 @@ final class Features
             self::PROJECTS => 'Projects',
             self::TICKETING => 'Ticketing',
             self::QUEUE => 'Queue display',
+            self::ASSETS => 'Assets',
+            self::MAINTENANCE => 'Maintenance',
             self::REPORTS => 'Reports',
             self::PERFORMANCE => 'Performance',
             self::SETTINGS => 'Settings',
@@ -48,7 +54,7 @@ final class Features
     public static function groups(): array
     {
         return [
-            'Workspace' => [self::PROJECTS, self::TICKETING, self::QUEUE],
+            'Workspace' => [self::PROJECTS, self::TICKETING, self::QUEUE, self::ASSETS, self::MAINTENANCE],
             'Insights' => [self::REPORTS, self::PERFORMANCE],
             'Administration' => [self::SETTINGS, self::USER_MANAGEMENT, self::REGISTRATIONS, self::ANNOUNCEMENT],
         ];

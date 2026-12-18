@@ -1,7 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 import AppLayout from '../../layouts/AppLayout';
-import BackButton from '../../components/BackButton';
+import PageHeader from '../../components/ui/PageHeader';
 import Modal from '../../components/Modal';
 import UserProfileCard from '../../components/UserProfileCard';
 import Button from '../../components/ui/Button';
@@ -95,15 +95,11 @@ export default function Features({ users, features, groups, departments, roles }
 
             <AppLayout contentClassName="min-h-0 flex-1 overflow-hidden p-4 sm:p-6 2xl:p-8">
                 <div className="flex h-full min-h-0 w-full flex-col gap-4">
-                    <div className="flex flex-wrap items-center gap-3">
-                        <BackButton href="/settings" label="Back to settings" />
-                        <div className="min-w-0">
-                            <h1 className="text-xl font-semibold text-brand-900">Feature management</h1>
-                            <p className="text-sm text-slate-700">
-                                Check a feature to let a user use it. Unchecked means blocked.
-                            </p>
-                        </div>
-                    </div>
+                    <PageHeader
+                        title="Feature management"
+                        description="Check a feature to let a user use it. Unchecked means blocked."
+                        backHref="/settings"
+                    />
 
                     <div className="flex flex-wrap items-end gap-2">
                         <div className="min-w-0 flex-1">

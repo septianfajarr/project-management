@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\ClientErrorController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FeatureManagementController;
+use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PerformanceController;
 use App\Http\Controllers\ProfileController;
@@ -87,6 +88,38 @@ Route::middleware(['auth', EnsureFeatureAccess::class])->group(function () {
     Route::patch('projects/{project}/tasks/{task}', [TaskController::class, 'update'])->name('projects.tasks.update');
     Route::delete('projects/{project}/tasks/{task}', [TaskController::class, 'destroy'])->name('projects.tasks.destroy');
 
+    // Aset: akses lewat fitur "Assets"; hapus hanya untuk manager/superuser.
+    Route::get('settings/assets/overview', [AssetController::class, 'overview'])->name('assets.overview');
+    Route::get('settings/assets/export', [AssetController::class, 'export'])->name('assets.export');
+    Route::get('settings/assets', [AssetController::class, 'index'])->name('assets.index');
+    Route::post('settings/assets', [AssetController::class, 'store'])->name('assets.store');
+    Route::patch('settings/assets/{asset}', [AssetController::class, 'update'])->name('assets.update');
+    Route::delete('settings/assets/{asset}', [AssetController::class, 'destroy'])->name('assets.destroy');
+    Route::get('settings/master-assets', [AssetMasterController::class, 'index'])->name('master-assets.index');
+    Route::post('settings/master-assets/categories', [AssetMasterController::class, 'storeCategory'])->name('master-assets.categories.store');
+    Route::patch('settings/master-assets/categories/{category}', [AssetMasterController::class, 'updateCategory'])->name('master-assets.categories.update');
+    Route::delete('settings/master-assets/categories/{category}', [AssetMasterController::class, 'destroyCategory'])->name('master-assets.categories.destroy');
+    Route::post('settings/master-assets/sub-categories', [AssetMasterController::class, 'storeSubCategory'])->name('master-assets.sub-categories.store');
+    Route::patch('settings/master-assets/sub-categories/{subCategory}', [AssetMasterController::class, 'updateSubCategory'])->name('master-assets.sub-categories.update');
+    Route::delete('settings/master-assets/sub-categories/{subCategory}', [AssetMasterController::class, 'destroySubCategory'])->name('master-assets.sub-categories.destroy');
+
+    // Operation / maintenance: akses lewat fitur "Maintenance".
+    Route::get('maintenance', [MaintenanceController::class, 'index'])->name('maintenance.index');
+    Route::post('maintenance/generate', [MaintenanceController::class, 'generateDaily'])->name('maintenance.generate');
+    Route::post('maintenance/scan', [MaintenanceController::class, 'scanAsset'])->name('maintenance.scan');
+    Route::get('maintenance/doorlock', [MaintenanceController::class, 'doorlock'])->name('maintenance.doorlock');
+    Route::get('maintenance/cctv', [MaintenanceController::class, 'cctv'])->name('maintenance.cctv');
+    Route::get('maintenance/pc-physical', [MaintenanceController::class, 'pc'])->name('maintenance.pc');
+    Route::get('maintenance/change-logs', [MaintenanceController::class, 'changeLogs'])->name('maintenance.change-logs');
+    Route::get('maintenance/schedules', [MaintenanceController::class, 'schedules'])->name('maintenance.schedules');
+    Route::post('maintenance/schedules', [MaintenanceController::class, 'storeSchedule'])->name('maintenance.schedules.store');
+    Route::patch('maintenance/schedules/{schedule}', [MaintenanceController::class, 'updateSchedule'])->name('maintenance.schedules.update');
+    Route::delete('maintenance/schedules/{schedule}', [MaintenanceController::class, 'destroySchedule'])->name('maintenance.schedules.destroy');
+    Route::post('maintenance/units', [MaintenanceController::class, 'storeUnit'])->name('maintenance.units.store');
+    Route::patch('maintenance/units/{unit}', [MaintenanceController::class, 'updateUnit'])->name('maintenance.units.update');
+    Route::delete('maintenance/units/{unit}', [MaintenanceController::class, 'destroyUnit'])->name('maintenance.units.destroy');
+    Route::patch('maintenance/tasks/{task}', [MaintenanceController::class, 'checkTask'])->name('maintenance.tasks.check');
+
     // Superuser + manager; pembatasan per peran dilakukan di controller.
     Route::get('user-management', [UserManagementController::class, 'index'])->name('user-management.index');
     Route::post('user-management/users', [UserManagementController::class, 'storeUser'])->name('user-management.users.store');
@@ -96,18 +129,6 @@ Route::middleware(['auth', EnsureFeatureAccess::class])->group(function () {
 
     Route::middleware('superuser')->group(function () {
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
-        Route::get('settings/assets/export', [AssetController::class, 'export'])->name('assets.export');
-        Route::get('settings/assets', [AssetController::class, 'index'])->name('assets.index');
-        Route::post('settings/assets', [AssetController::class, 'store'])->name('assets.store');
-        Route::patch('settings/assets/{asset}', [AssetController::class, 'update'])->name('assets.update');
-        Route::delete('settings/assets/{asset}', [AssetController::class, 'destroy'])->name('assets.destroy');
-        Route::get('settings/master-assets', [AssetMasterController::class, 'index'])->name('master-assets.index');
-        Route::post('settings/master-assets/categories', [AssetMasterController::class, 'storeCategory'])->name('master-assets.categories.store');
-        Route::patch('settings/master-assets/categories/{category}', [AssetMasterController::class, 'updateCategory'])->name('master-assets.categories.update');
-        Route::delete('settings/master-assets/categories/{category}', [AssetMasterController::class, 'destroyCategory'])->name('master-assets.categories.destroy');
-        Route::post('settings/master-assets/sub-categories', [AssetMasterController::class, 'storeSubCategory'])->name('master-assets.sub-categories.store');
-        Route::patch('settings/master-assets/sub-categories/{subCategory}', [AssetMasterController::class, 'updateSubCategory'])->name('master-assets.sub-categories.update');
-        Route::delete('settings/master-assets/sub-categories/{subCategory}', [AssetMasterController::class, 'destroySubCategory'])->name('master-assets.sub-categories.destroy');
         Route::get('settings/features', [FeatureManagementController::class, 'index'])->name('settings.features.index');
         Route::patch('settings/features/{user}', [FeatureManagementController::class, 'update'])->name('settings.features.update');
 

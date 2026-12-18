@@ -1,4 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { ChevronsUpDown } from 'lucide-react';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
 import {
     createColumnHelper,
@@ -50,20 +51,7 @@ type FilterOption = {
 };
 
 function SortIcon() {
-    return (
-        <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="size-3.5"
-        >
-            <path d="m8 10 4-4 4 4M8 14l4 4 4-4" />
-        </svg>
-    );
+    return <ChevronsUpDown aria-hidden="true" className="size-3.5" />;
 }
 
 /**

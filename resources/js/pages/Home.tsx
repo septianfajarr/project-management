@@ -1,4 +1,5 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Layers } from 'lucide-react';
 import { useEcho } from '@laravel/echo-react';
 import { type ReactNode, useCallback, useEffect, useRef } from 'react';
 import AppLayout from '../layouts/AppLayout';
@@ -556,7 +557,7 @@ function DailyTickets({
     const totalCreated = days.reduce((sum, day) => sum + day.created, 0);
 
     return (
-        <SectionCard title="Daily ticket performance" description={`${scope} · last 7 days`}>
+        <SectionCard title="Daily ticket performance" description={`${scope} · last 7 days`} icon={<LayersIcon />}>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
                 <span className="inline-flex items-center gap-1.5">
                     <span aria-hidden="true" className="size-2 rounded-full bg-brand-600" />
@@ -641,23 +642,36 @@ function DailyTickets({
     );
 }
 
+function LayersIcon() {
+    return <Layers aria-hidden="true" className="size-5" />;
+}
+
 function SectionCard({
     title,
     description,
     action,
+    icon,
     children,
 }: {
     title: string;
     description: string;
     action?: ReactNode;
+    icon?: ReactNode;
     children: ReactNode;
 }) {
     return (
         <section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
             <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 bg-slate-100 px-4 py-2">
-                <div>
-                    <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-                    <p className="text-xs text-slate-500">{description}</p>
+                <div className="flex min-w-0 items-center gap-3">
+                    {icon && (
+                        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-900 text-white">
+                            {icon}
+                        </span>
+                    )}
+                    <div className="min-w-0">
+                        <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
+                        <p className="text-xs text-slate-500">{description}</p>
+                    </div>
                 </div>
                 {action}
             </div>
@@ -689,14 +703,7 @@ function AreaChartCard({
         padX + index * stepX,
         height - padY - (value / max) * (height - padY * 2),
     ];
-    const line = (values: number[]) =>
-        values
-            .map((value, index) => {
-                const [x, y] = point(value, index);
-
-                return `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`;
-            })
-            .join(' ');
+    const line = (values: number[]) => curvePath(values.map((value, index) => point(value, index)));
     const area = (values: number[]) =>
         `${line(values)} L ${(padX + (values.length - 1) * stepX).toFixed(1)} ${height - padY} L ${padX} ${height - padY} Z`;
     const summary = series.map((item) => `${item.name}: ${item.values.join(', ')}`).join('; ');
@@ -705,7 +712,7 @@ function AreaChartCard({
         .join(', ');
 
     return (
-        <SectionCard title={title} description={description}>
+        <SectionCard title={title} description={description} icon={<LayersIcon />}>
             {hasData ? (
                 <div className="mt-4">
                     <div className="relative pl-9">
@@ -804,7 +811,7 @@ function DonutCard({
     let consumed = 0;
 
     return (
-        <SectionCard title={title} description={description}>
+        <SectionCard title={title} description={description} icon={<LayersIcon />}>
             {total > 0 ? (
                 <div className="mt-4 flex flex-col items-center gap-5 sm:flex-row">
                     <div className="relative size-36 shrink-0">
@@ -886,30 +893,40 @@ function BarChartCard({
     const hasData = bars.some((bar) => bar.value > 0);
 
     return (
-        <SectionCard title={title} description={description}>
+        <SectionCard title={title} description={description} icon={<LayersIcon />}>
             {hasData ? (
                 <>
-                    <div
-                        className="mt-5 flex h-36 items-end gap-2"
-                        role="img"
-                        aria-label={`${title}: ${bars.map((bar) => `${bar.label} ${bar.value}`).join(', ')}`}
-                    >
-                        {bars.map((bar) => (
-                            <div key={bar.key} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
-                                <span className="text-[11px] font-medium text-slate-500">{bar.value}</span>
-                                <span
-                                    title={`${bar.label}: ${bar.value}`}
-                                    className="w-full rounded-t-md"
-                                    style={{
-                                        height: `${Math.max(2, (bar.value / max) * 100)}%`,
-                                        backgroundColor: bar.color,
-                                    }}
-                                />
-                            </div>
-                        ))}
+                    <div className="relative mt-4 h-36">
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 flex flex-col justify-between"
+                        >
+                            {[0, 1, 2, 3].map((gridLine) => (
+                                <span key={gridLine} className="border-t border-dashed border-slate-200" />
+                            ))}
+                        </div>
+
+                        <div
+                            className="relative flex h-full items-end gap-2"
+                            role="img"
+                            aria-label={`${title}: ${bars.map((bar) => `${bar.label} ${bar.value}`).join(', ')}`}
+                        >
+                            {bars.map((bar) => (
+                                <div key={bar.key} className="flex h-full min-w-0 flex-1 items-end justify-center">
+                                    <span
+                                        title={`${bar.label}: ${bar.value}`}
+                                        className="w-2/5 rounded-t-[2px] transition-[height] duration-500 ease-out"
+                                        style={{
+                                            height: `${Math.max(2, (bar.value / max) * 100)}%`,
+                                            backgroundColor: bar.color,
+                                        }}
+                                    />
+                                </div>
+                            ))}
+                        </div>
                     </div>
 
-                    <div className="mt-1 flex gap-2">
+                    <div className="mt-2 flex gap-2">
                         {bars.map((bar) => (
                             <span key={bar.key} className="min-w-0 flex-1 truncate text-center text-[11px] text-slate-500">
                                 {bar.label}

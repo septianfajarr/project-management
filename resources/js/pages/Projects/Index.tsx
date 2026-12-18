@@ -6,6 +6,7 @@ import RequiredMark from '../../components/RequiredMark';
 import SelectField from '../../components/ui/SelectField';
 import Button from '../../components/ui/Button';
 import AppLayout from '../../layouts/AppLayout';
+import PageHeader from '../../components/ui/PageHeader';
 import { fieldInputClass, inputBase, textareaClass } from '../../lib/styles';
 
 type ProjectRow = {
@@ -79,15 +80,15 @@ export default function Index({ projects, statuses }: Props) {
 
             <AppLayout>
                 <div className="flex h-full w-full flex-col gap-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <h1 className="text-xl font-semibold text-brand-900">Projects</h1>
-                            <p className="text-sm text-slate-700">Track project progress and the tasks inside them.</p>
-                        </div>
-                        <Button type="button" onClick={() => setCreateOpen(true)}>
-                            New project
-                        </Button>
-                    </div>
+                    <PageHeader
+                        title="Projects"
+                        description="Track project progress and the tasks inside them."
+                        actions={
+                            <Button type="button" onClick={() => setCreateOpen(true)}>
+                                New project
+                            </Button>
+                        }
+                    />
 
                     <div className="flex flex-wrap items-center gap-2">
                         <label htmlFor="project-search" className="sr-only">

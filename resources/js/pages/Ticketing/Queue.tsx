@@ -1,4 +1,5 @@
 import { Head, router, usePage } from '@inertiajs/react';
+import { Maximize2, Minimize2 } from 'lucide-react';
 import { useConnectionStatus, useEcho } from '@laravel/echo-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Modal from '../../components/Modal';
@@ -291,20 +292,11 @@ function useAnnouncements(
     return items;
 }
 
-function ExpandIcon() {
-    return (
-        <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="size-4"
-        >
-            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
-        </svg>
+function ExpandIcon({ fullscreen }: { fullscreen: boolean }) {
+    return fullscreen ? (
+        <Minimize2 aria-hidden="true" className="size-4" />
+    ) : (
+        <Maximize2 aria-hidden="true" className="size-4" />
     );
 }
 
@@ -733,7 +725,7 @@ export default function Queue({
                             title={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
                             className="grid size-11 place-items-center rounded-full text-white transition hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                         >
-                            <ExpandIcon />
+                            <ExpandIcon fullscreen={isFullscreen} />
                         </button>
 
                         <button

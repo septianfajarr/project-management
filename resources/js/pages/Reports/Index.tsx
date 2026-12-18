@@ -2,6 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '../../layouts/AppLayout';
 import Button from '../../components/ui/Button';
+import PageHeader from '../../components/ui/PageHeader';
 import { formatDateTime } from '../../lib/dates';
 import { CHART_PALETTE } from '../../lib/chartColors';
 import { inputBase } from '../../lib/styles';
@@ -69,17 +70,15 @@ export default function Index({ module, period, total, breakdown, recent, scope,
 
             <AppLayout contentClassName="no-scrollbar min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 2xl:p-8 xl:overflow-hidden">
                 <div className="flex min-h-0 w-full flex-col gap-4 xl:h-full">
-                    <div className="flex flex-wrap items-end justify-between gap-3">
-                        <div>
-                            <h1 className="text-xl font-semibold text-brand-900">Reports</h1>
-                            <p className="text-sm text-slate-700">
-                                Daily, monthly, and yearly activity for tickets and security, with a custom date range for projects.
-                            </p>
-                        </div>
-                        <span className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-brand-900 ring-1 ring-brand-100">
-                            {scope}
-                        </span>
-                    </div>
+                    <PageHeader
+                        title="Reports"
+                        description="Daily, monthly, and yearly activity for tickets and security, with a custom date range for projects."
+                        actions={
+                            <span className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-brand-900 ring-1 ring-brand-100">
+                                {scope}
+                            </span>
+                        }
+                    />
 
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div
@@ -154,34 +153,34 @@ export default function Index({ module, period, total, breakdown, recent, scope,
                             </section>
 
                             <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
-                                <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
+                                <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-3 py-2">
                                     <h2 className="text-sm font-semibold text-brand-900">Recent activity</h2>
                                     <span className="text-xs text-slate-700">{recent.length} shown</span>
                                 </div>
 
-                                <div className="min-h-0 flex-1 overflow-y-scroll [scrollbar-color:var(--color-brand-600)_var(--color-brand-50)]">
+                                <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
                                     <table className="w-full border-collapse text-left text-sm">
                                         <thead className="sticky top-0 z-10 bg-brand-100 text-xs uppercase tracking-wide text-brand-900">
                                             <tr>
-                                                <th scope="col" className="px-4 py-3 font-semibold">Time</th>
-                                                <th scope="col" className="px-4 py-3 font-semibold">Actor</th>
-                                                <th scope="col" className="px-4 py-3 font-semibold">Event</th>
-                                                <th scope="col" className="px-4 py-3 font-semibold">Detail</th>
+                                                <th scope="col" className="px-3 py-2 font-semibold">Time</th>
+                                                <th scope="col" className="px-3 py-2 font-semibold">Actor</th>
+                                                <th scope="col" className="px-3 py-2 font-semibold">Event</th>
+                                                <th scope="col" className="px-3 py-2 font-semibold">Detail</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-brand-100">
                                             {recent.map((row) => (
                                                 <tr key={row.id} className="transition hover:bg-slate-100/60">
-                                                    <td className="whitespace-nowrap px-4 py-3 text-slate-700">
+                                                    <td className="whitespace-nowrap px-3 py-2 text-slate-700">
                                                         {formatDateTime(row.time)}
                                                     </td>
-                                                    <td className="px-4 py-3">{row.actor}</td>
-                                                    <td className="px-4 py-3">
+                                                    <td className="px-3 py-2">{row.actor}</td>
+                                                    <td className="px-3 py-2">
                                                         <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-brand-900 ring-1 ring-brand-100">
                                                             {formatKey(row.event)}
                                                         </span>
                                                     </td>
-                                                    <td className="px-4 py-3">{row.detail}</td>
+                                                    <td className="px-3 py-2">{row.detail}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -197,7 +196,7 @@ export default function Index({ module, period, total, breakdown, recent, scope,
                         </div>
 
                         <section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
-                            <div className="border-b border-slate-200 px-4 py-3">
+                            <div className="border-b border-slate-200 px-3 py-2">
                                 <h2 className="text-sm font-semibold text-brand-900">Events by type</h2>
                                 <p className="text-xs text-slate-700">What happened most in this period.</p>
                             </div>

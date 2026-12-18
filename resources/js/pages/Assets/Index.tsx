@@ -1,7 +1,8 @@
 import { Head, router, useForm } from '@inertiajs/react';
+import { Download, Eye, Plus } from 'lucide-react';
 import { type ComponentProps, type FormEvent, type ReactNode, useMemo, useState } from 'react';
 import AppLayout from '../../layouts/AppLayout';
-import BackButton from '../../components/BackButton';
+import PageHeader from '../../components/ui/PageHeader';
 import Modal from '../../components/Modal';
 import RequiredMark from '../../components/RequiredMark';
 import Badge from '../../components/ui/Badge';
@@ -49,8 +50,11 @@ type Props = {
     assets: AssetRow[];
     filters: Filters;
     departments: Array<{ id: number; name: string }>;
-    categories: string[];
-    subCategories: string[];
+    categories: Array<{
+        id: number;
+        name: string;
+        subCategories: Array<{ id: number; code: string; name: string }>;
+    }>;
     statuses: string[];
 };
 
@@ -108,7 +112,6 @@ export default function Index({
     filters: serverFilters,
     departments,
     categories,
-    subCategories,
     statuses,
 }: Props) {
     const [filters, setFilters] = useState<Filters>(serverFilters);
@@ -259,31 +262,26 @@ export default function Index({
 
             <AppLayout contentClassName="no-scrollbar min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 2xl:p-8 xl:overflow-hidden">
                 <div className="flex w-full flex-col gap-2.5 xl:h-full xl:min-h-0">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="flex items-start gap-3">
-                            <BackButton href="/settings" label="Back to settings" />
-                            <div className="min-w-0">
-                                <h1 className="text-xl font-semibold text-brand-900">Data asset</h1>
-                                <p className="text-sm text-slate-700">
-                                    IT asset inventory
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2">
-                            <a
-                                href={exportUrl}
-                                className={buttonVariants({ variant: 'secondary', size: 'md' })}
-                            >
-                                <DownloadIcon />
-                                Export Excel
-                            </a>
-                            <Button onClick={openCreate}>
-                                <PlusIcon />
-                                Create new asset
-                            </Button>
-                        </div>
-                    </div>
+                    <PageHeader
+                        title="Data asset"
+                        description="IT asset inventory"
+                        backHref="/settings"
+                        actions={
+                            <>
+                                <a
+                                    href={exportUrl}
+                                    className={buttonVariants({ variant: 'secondary', size: 'md' })}
+                                >
+                                    <DownloadIcon />
+                                    Export Excel
+                                </a>
+                                <Button onClick={openCreate}>
+                                    <PlusIcon />
+                                    Create new asset
+                                </Button>
+                            </>
+                        }
+                    />
 
                     <div className="flex flex-wrap items-center gap-2">
                         <label htmlFor="asset-search" className="sr-only">
@@ -324,8 +322,8 @@ export default function Index({
                                                     options={[
                                                         { value: '', label: 'All categories' },
                                                         ...categories.map((category) => ({
-                                                            value: category,
-                                                            label: category,
+                                                            value: category.name,
+                                                            label: category.name,
                                                         })),
                                                     ]}
                                                 />
@@ -445,34 +443,45 @@ export default function Index({
                     >
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                             <FormField id="asset-category" label="Category" error={form.errors.category} required>
-                                <input
+                                <BoxedSelect
                                     id="asset-category"
-                                    list="asset-categories"
                                     value={form.data.category}
-                                    onChange={(event) => form.setData('category', event.target.value)}
-                                    className={fieldInputClass}
-                                    required
+                                    onChange={(value) => form.setData({ ...form.data, category: value, sub_category: '' })}
+                                    options={[
+                                        { value: '', label: 'Select category' },
+                                        ...categories.map((category) => ({
+                                            value: category.name,
+                                            label: category.name,
+                                        })),
+                                    ]}
+                                    invalid={Boolean(form.errors.category)}
+                                    className="mt-1.5"
                                 />
-                                <datalist id="asset-categories">
-                                    {categories.map((category) => (
-                                        <option key={category} value={category} />
-                                    ))}
-                                </datalist>
+                                {categories.length === 0 && (
+                                    <p className="mt-1.5 text-xs text-slate-500">
+                                        Add categories in Master asset first.
+                                    </p>
+                                )}
                             </FormField>
 
                             <FormField id="asset-sub-category" label="Sub category" error={form.errors.sub_category}>
-                                <input
+                                <BoxedSelect
                                     id="asset-sub-category"
-                                    list="asset-sub-categories"
                                     value={form.data.sub_category}
-                                    onChange={(event) => form.setData('sub_category', event.target.value)}
-                                    className={fieldInputClass}
+                                    onChange={(value) => form.setData('sub_category', value)}
+                                    options={[
+                                        { value: '', label: 'No sub category' },
+                                        ...(categories.find((category) => category.name === form.data.category)?.subCategories ?? []).map(
+                                            (subCategory) => ({
+                                                value: subCategory.name,
+                                                label: `${subCategory.code} · ${subCategory.name}`,
+                                            }),
+                                        ),
+                                    ]}
+                                    invalid={Boolean(form.errors.sub_category)}
+                                    className="mt-1.5"
+                                    disabled={form.data.category === ''}
                                 />
-                                <datalist id="asset-sub-categories">
-                                    {subCategories.map((subCategory) => (
-                                        <option key={subCategory} value={subCategory} />
-                                    ))}
-                                </datalist>
                             </FormField>
 
                             <FormField id="asset-plant" label="Plant" error={form.errors.plant}>
@@ -717,27 +726,13 @@ function FormField({
 }
 
 function PlusIcon() {
-    return (
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="size-4">
-            <path d="M12 5v14M5 12h14" />
-        </svg>
-    );
+    return <Plus aria-hidden="true" className="size-4" />;
 }
 
 function DownloadIcon() {
-    return (
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4">
-            <path d="M12 3v12m0 0 4-4m-4 4-4-4" />
-            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
-        </svg>
-    );
+    return <Download aria-hidden="true" className="size-4" />;
 }
 
 function EyeIcon() {
-    return (
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-3.5">
-            <path d="M2.25 12S5.75 5.25 12 5.25 21.75 12 21.75 12 18.25 18.75 12 18.75 2.25 12 2.25 12Z" />
-            <circle cx="12" cy="12" r="3" />
-        </svg>
-    );
+    return <Eye aria-hidden="true" className="size-3.5" />;
 }

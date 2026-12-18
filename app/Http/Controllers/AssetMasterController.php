@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AssetCategory;
 use App\Models\AssetSubCategory;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -65,8 +66,11 @@ class AssetMasterController extends Controller
         return back()->with('status', "Category {$data['name']} updated.");
     }
 
-    public function destroyCategory(AssetCategory $category): RedirectResponse
+    public function destroyCategory(Request $request, AssetCategory $category): RedirectResponse
     {
+        $user = $request->user();
+        abort_unless($user && ($user->isSuperuser() || $user->role === User::ROLE_MANAGER), 403);
+
         if ($category->subCategories()->exists()) {
             return back()->withErrors([
                 'category' => 'Delete the sub categories in this category first.',
@@ -97,8 +101,11 @@ class AssetMasterController extends Controller
         return back()->with('status', "Sub category {$data['code']} updated.");
     }
 
-    public function destroySubCategory(AssetSubCategory $subCategory): RedirectResponse
+    public function destroySubCategory(Request $request, AssetSubCategory $subCategory): RedirectResponse
     {
+        $user = $request->user();
+        abort_unless($user && ($user->isSuperuser() || $user->role === User::ROLE_MANAGER), 403);
+
         $code = $subCategory->code;
         $subCategory->delete();
 

@@ -1,6 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { type FormEvent, useMemo, useState } from 'react';
-import BackButton from '../../components/BackButton';
+import PageHeader from '../../components/ui/PageHeader';
 import Modal from '../../components/Modal';
 import ProjectStatusBadge from '../../components/ProjectStatusBadge';
 import RequiredMark from '../../components/RequiredMark';
@@ -246,21 +246,14 @@ export default function Show({
 
             <AppLayout contentClassName="min-h-0 flex-1 overflow-hidden p-4 sm:p-6 2xl:p-8">
                 <div className="flex h-full min-h-0 w-full flex-col gap-4">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="flex min-w-0 items-start gap-3">
-                            <BackButton href="/projects" label="Back to projects" />
-                            <div className="min-w-0">
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <h1 className="truncate text-xl font-semibold text-brand-900">{project.name}</h1>
-                                    <ProjectStatusBadge status={project.status} />
-                                </div>
-                                <p className="text-sm text-slate-700">
-                                    {project.department ?? 'No department'} · Created by {project.creator}
-                                </p>
-                            </div>
-                        </div>
+                    <PageHeader
+                        title={project.name}
+                        titleAdornment={<ProjectStatusBadge status={project.status} />}
+                        description={`${project.department ?? 'No department'} · Created by ${project.creator}`}
+                        backHref="/projects"
+                    />
 
-                        <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2">
                             {can.update && (
                                 <Button type="button" variant="secondary" onClick={openProjectEdit}>
                                     Edit project
@@ -276,7 +269,6 @@ export default function Show({
                                 </button>
                             )}
                         </div>
-                    </div>
 
                     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
                         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-brand-900/5">

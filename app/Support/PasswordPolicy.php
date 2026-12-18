@@ -8,6 +8,6 @@ class PasswordPolicy
 {
     public static function rule(): Password
     {
-        return Password::min(8)->mixedCase()->symbols();
+        return Password::min(6)->mixedCase()->symbols();
     }
 }

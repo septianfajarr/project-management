@@ -1,8 +1,15 @@
 import { Head, router, useForm, usePage } from '@inertiajs/react';
+import {
+    CalendarDays,
+    KeyRound,
+    Pencil,
+    Trash as TrashGlyph,
+    X,
+} from 'lucide-react';
 import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import Modal from '../../components/Modal';
 import UserProfileCard from '../../components/UserProfileCard';
-import BackButton from '../../components/BackButton';
+import PageHeader from '../../components/ui/PageHeader';
 import PasswordVisibilityButton from '../../components/PasswordVisibilityButton';
 import RequiredMark from '../../components/RequiredMark';
 import SelectField from '../../components/ui/SelectField';
@@ -150,17 +157,15 @@ export default function Index({ pageTitle, backHref, users, departments, divisio
 
             <AppLayout contentClassName="min-h-0 flex-1 overflow-hidden p-4 sm:p-6 2xl:p-8">
                 <div className="flex h-full w-full flex-col gap-4">
-                        <div className="flex min-w-0 items-center gap-3">
-                            {backHref && <BackButton href={backHref} label="Back to settings" />}
-                            <div className="min-w-0">
-                                <h1 className="text-xl font-semibold text-brand-900">{pageTitle}</h1>
-                                <p className="max-w-xl text-sm text-slate-700">
-                                    {can.manageUsers
-                                        ? 'Manage accounts, departments, and the divisions inside each department.'
-                                        : 'View users and manage the divisions in your department.'}
-                                </p>
-                            </div>
-                        </div>
+                        <PageHeader
+                            title={pageTitle}
+                            description={
+                                can.manageUsers
+                                    ? 'Manage accounts, departments, and the divisions inside each department.'
+                                    : 'View users and manage the divisions in your department.'
+                            }
+                            backHref={backHref ?? undefined}
+                        />
 
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div
@@ -940,21 +945,7 @@ function localDate(value: string | null): string {
 }
 
 function CalendarIcon() {
-    return (
-        <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="size-4"
-        >
-            <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
-            <path d="M3.5 9.5h17M8 3.5v3M16 3.5v3" />
-        </svg>
-    );
+    return <CalendarDays aria-hidden="true" className="size-4" />;
 }
 
 function ActivityPanel({ logs }: { logs: ActivityLogRow[] }) {
@@ -1449,38 +1440,17 @@ function IconButton({ label, onClick, destructive = false, children }: { label: 
 }
 
 function EditIcon() {
-    return (
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-5">
-            <path d="M12 20h9" />
-            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-        </svg>
-    );
+    return <Pencil aria-hidden="true" className="size-5" />;
 }
 
 function KeyIcon() {
-    return (
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-5">
-            <circle cx="8" cy="15" r="4" />
-            <path d="M10.8 12.2 20 3M15 8l3 3M18 5l2 2" />
-        </svg>
-    );
+    return <KeyRound aria-hidden="true" className="size-5" />;
 }
 
 function RemoveIcon() {
-    return (
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="size-5">
-            <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
-    );
+    return <X aria-hidden="true" className="size-5" />;
 }
 
 function TrashIcon() {
-    return (
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-5">
-            <path d="M3 6h18" />
-            <path d="M8 6V4h8v2" />
-            <path d="M19 6l-1 14H6L5 6" />
-            <path d="M10 11v5M14 11v5" />
-        </svg>
-    );
+    return <TrashGlyph aria-hidden="true" className="size-5" />;
 }

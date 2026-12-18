@@ -35,13 +35,30 @@ class AssetMasterTest extends TestCase
                 ->where('subCategories.0.category', 'Computer'));
     }
 
-    public function test_non_superusers_cannot_access_master_asset(): void
+    public function test_master_asset_access_follows_the_feature_and_role(): void
     {
-        foreach ([User::ROLE_MANAGER, User::ROLE_STAFF, User::ROLE_OPERATOR] as $role) {
-            $user = User::factory()->create(['role' => $role]);
+        AssetCategory::create(['name' => 'Computer']);
 
-            $this->actingAs($user)->get('/settings/master-assets')->assertForbidden();
-        }
+        $withoutFeature = User::factory()->create(['role' => User::ROLE_STAFF, 'features' => []]);
+        $this->actingAs($withoutFeature)->get('/settings/master-assets')->assertForbidden();
+
+        // Staff boleh lihat dan tambah, tetapi tidak boleh hapus.
+        $staff = User::factory()->create(['role' => User::ROLE_STAFF]);
+        $this->actingAs($staff)->get('/settings/master-assets')->assertOk();
+        $this->actingAs($staff)
+            ->post('/settings/master-assets/categories', ['name' => 'Printer'])
+            ->assertRedirect();
+        $printer = AssetCategory::query()->where('name', 'Printer')->firstOrFail();
+        $this->actingAs($staff)
+            ->delete("/settings/master-assets/categories/{$printer->id}")
+            ->assertForbidden();
+
+        // Manager boleh hapus.
+        $manager = User::factory()->create(['role' => User::ROLE_MANAGER]);
+        $this->actingAs($manager)
+            ->delete("/settings/master-assets/categories/{$printer->id}")
+            ->assertRedirect();
+        $this->assertDatabaseMissing('asset_categories', ['id' => $printer->id]);
     }
 
     public function test_superuser_can_create_update_and_delete_a_category(): void
