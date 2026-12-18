@@ -151,6 +151,23 @@ class DashboardTest extends TestCase
                 ->where('summary.dailyScope', 'Your tickets'));
     }
 
+    public function test_superuser_dashboard_lists_pending_registrations(): void
+    {
+        $department = Department::create(['name' => 'IT']);
+        $superuser = User::factory()->superuser()->create();
+        User::factory()->pending()->create([
+            'name' => 'Pending User',
+            'username' => 'pending.user',
+            'department_id' => $department->id,
+        ]);
+
+        $this->actingAs($superuser)
+            ->get('/')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('summary.admin.pendingRegistrationsList.0.username', 'pending.user')
+                ->where('summary.admin.pendingRegistrationsList.0.department', 'IT'));
+    }
+
     private function project(User $creator, Department $department): Project
     {
         return Project::create([

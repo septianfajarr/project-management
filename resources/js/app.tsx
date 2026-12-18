@@ -5,6 +5,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import { type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import { configureEcho } from '@laravel/echo-react';
+import ThemeTransitionOverlay from './components/ThemeTransitionOverlay';
 
 // Host websocket mengikuti host halaman supaya kiosk di perangkat lain dalam
 // jaringan yang sama tetap tersambung ke Reverb server ini, bukan 127.0.0.1.
@@ -75,6 +76,11 @@ createInertiaApp({
         return page().then((module) => module.default);
     },
     setup({ el, App, props }) {
-        createRoot(el).render(<App {...props} />);
+        createRoot(el).render(
+            <>
+                <App {...props} />
+                <ThemeTransitionOverlay />
+            </>,
+        );
     },
 });

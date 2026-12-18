@@ -6,6 +6,7 @@ import { ChevronDownIcon, CloseIcon, LogoutIcon, MoonIcon, SunIcon, UserIcon } f
 import TriscoLogo from '../components/TriscoLogo';
 import { roleLabel } from '../lib/labels';
 import { initialsOf } from '../lib/text';
+import { applyTheme } from '../lib/theme';
 
 type SharedProps = {
     auth: {
@@ -213,21 +214,20 @@ function SidebarContent({
     return (
         <div className="flex h-full flex-col">
             <div
-                className={`flex h-16 shrink-0 items-center border-b border-slate-200 dark:border-cyan-400/20 ${
+                className={`flex h-16 shrink-0 items-center border-b border-slate-200 transition-all duration-300 ease-out dark:border-cyan-400/20 ${
                     collapsed ? 'justify-center px-2' : 'justify-between gap-3 px-4'
                 }`}
             >
-                {collapsed ? (
-                    <img
-                        src="/images/trisco/trisco-mark.png"
-                        alt="TRISCO"
-                        width={192}
-                        height={192}
-                        className="size-10 w-auto"
-                    />
-                ) : (
-                    <TriscoLogo className="h-10 w-auto" />
-                )}
+                <span className="flex min-w-0 items-center">
+                    <TriscoLogo className="h-12 w-auto shrink-0" />
+                    <span
+                        className={`overflow-hidden whitespace-nowrap font-serif text-lg font-bold tracking-wide text-brand-900 transition-all duration-300 ease-out ${
+                            collapsed ? 'ml-0 max-w-0 opacity-0' : 'ml-2 max-w-40 opacity-100'
+                        }`}
+                    >
+                        TRISCO
+                    </span>
+                </span>
 
                 {onClose && !collapsed && (
                     <button
@@ -631,8 +631,7 @@ function UserMenu({ user }: { user: SharedProps['auth']['user'] }) {
     const toggleTheme = () => {
         const next = !dark;
         setDark(next);
-        document.documentElement.classList.toggle('dark', next);
-        window.localStorage.setItem('theme', next ? 'dark' : 'light');
+        applyTheme(next ? 'dark' : 'light');
     };
 
     return (

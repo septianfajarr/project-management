@@ -236,6 +236,22 @@ class DashboardController extends Controller
                     now()->addSeconds(30),
                     fn () => User::query()->where('status', User::STATUS_PENDING)->count(),
                 ),
+                // Daftar singkat untuk panel admin di dashboard superuser.
+                'pendingRegistrationsList' => User::query()
+                    ->where('status', User::STATUS_PENDING)
+                    ->with('department:id,name')
+                    ->orderBy('created_at')
+                    ->limit(5)
+                    ->get()
+                    ->map(fn (User $pending) => [
+                        'id' => $pending->id,
+                        'name' => $pending->name,
+                        'username' => $pending->username,
+                        'department' => $pending->department?->name,
+                        'requestedAt' => $pending->created_at?->toIso8601String(),
+                    ])
+                    ->values()
+                    ->all(),
                 'departments' => Department::count(),
                 // Ringkasan antar departemen untuk superuser.
                 'departmentsOverview' => Department::query()

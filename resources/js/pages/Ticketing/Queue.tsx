@@ -5,6 +5,7 @@ import Modal from '../../components/Modal';
 import Button from '../../components/ui/Button';
 import { BackIcon, LogoutIcon, MoonIcon, SpeakerIcon, SunIcon } from '../../components/ui/icons';
 import VoiceAnnouncer, { type AnnouncementItem } from '../../components/VoiceAnnouncer';
+import { applyTheme } from '../../lib/theme';
 
 type QueueTicket = {
     id: number;
@@ -507,8 +508,7 @@ export default function Queue({
     const toggleTheme = () => {
         const next = !dark;
         setDark(next);
-        document.documentElement.classList.toggle('dark', next);
-        window.localStorage.setItem('theme', next ? 'dark' : 'light');
+        applyTheme(next ? 'dark' : 'light');
     };
 
     const goBack = () => {

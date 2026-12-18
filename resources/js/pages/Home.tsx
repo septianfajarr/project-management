@@ -5,7 +5,6 @@ import AppLayout from '../layouts/AppLayout';
 import TicketStatusBadge from '../components/TicketStatusBadge';
 import { type PerformanceSummary } from '../types/performance';
 import { CHART } from '../lib/chartColors';
-import { cardBase } from '../lib/styles';
 
 type SharedProps = {
     auth: {
@@ -82,6 +81,13 @@ type DashboardSummary = {
         pendingRegistrations: number;
         departments: number;
         departmentsOverview: Array<{ id: number; name: string; projects: number; members: number }>;
+        pendingRegistrationsList: Array<{
+            id: number;
+            name: string;
+            username: string;
+            department: string | null;
+            requestedAt: string | null;
+        }>;
     } | null;
     dailyTickets: Array<{
         date: string;
@@ -97,8 +103,6 @@ type HomeProps = {
     performance: PerformanceSummary | null;
     summary: DashboardSummary;
 };
-
-const cardClass = `${cardBase} p-4`;
 
 const PROJECT_SEGMENTS = [
     { key: 'Planning', label: 'Planning', color: CHART.pink },
@@ -407,15 +411,7 @@ export default function Home({ performance, summary }: HomeProps) {
 
                                 <div className="grid min-h-0 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
                                     <DepartmentOverviewTable rows={departmentsOverview} />
-                                    {performance && performance.users.length > 0 ? (
-                                        <TeamTable users={performance.users} />
-                                    ) : (
-                                        <SectionCard title="Team performance" description="Scores for people in your scope.">
-                                            <p className="mt-4 rounded-xl bg-slate-50 px-4 py-10 text-center text-sm text-slate-500">
-                                                No team data yet.
-                                            </p>
-                                        </SectionCard>
-                                    )}
+                                    <PendingRegistrationsTable users={summary.admin?.pendingRegistrationsList ?? []} />
                                 </div>
                             </>
                         ) : (
@@ -487,12 +483,13 @@ function KpiCard({
         </>
     );
 
-    const kpiCardClass = `${cardBase} px-3 py-2`;
+    const kpiCardClass =
+        'rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-sm shadow-brand-900/5';
 
     return href ? (
         <Link
             href={href}
-            className={`${kpiCardClass} block transition hover:border-brand-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900`}
+            className={`${kpiCardClass} block transition hover:border-brand-300 hover:bg-slate-50 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900`}
         >
             {content}
         </Link>
@@ -656,15 +653,15 @@ function SectionCard({
     children: ReactNode;
 }) {
     return (
-        <section className={`${cardClass} flex min-h-0 flex-col overflow-hidden`}>
-            <div className="flex flex-wrap items-start justify-between gap-2">
+        <section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200 bg-slate-100 px-4 py-2">
                 <div>
                     <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
                     <p className="text-xs text-slate-500">{description}</p>
                 </div>
                 {action}
             </div>
-            {children}
+            <div className="flex min-h-0 flex-1 flex-col p-4">{children}</div>
         </section>
     );
 }
@@ -944,7 +941,7 @@ function TicketTable({ tickets }: { tickets: DashboardSummary['personal']['assig
                 <div className="no-scrollbar mt-4 overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                     <table className="w-full min-w-[32rem] text-left text-sm">
                         <thead>
-                            <tr className="text-xs uppercase tracking-wide text-slate-500">
+                            <tr className="bg-brand-100 text-xs uppercase tracking-wide text-brand-900 [&>th]:px-2 [&>th]:py-2">
                                 <th scope="col" className="pb-2 font-medium">Ticket</th>
                                 <th scope="col" className="pb-2 font-medium">Owner</th>
                                 <th scope="col" className="pb-2 font-medium">Date</th>
@@ -995,7 +992,7 @@ function TaskTable({ tasks }: { tasks: DashboardSummary['personal']['assignedTas
             <div className="no-scrollbar mt-4 overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                 <table className="w-full min-w-[32rem] text-left text-sm">
                     <thead>
-                        <tr className="text-xs uppercase tracking-wide text-slate-500">
+                        <tr className="bg-brand-100 text-xs uppercase tracking-wide text-brand-900 [&>th]:px-2 [&>th]:py-2">
                             <th scope="col" className="pb-2 font-medium">Task</th>
                             <th scope="col" className="pb-2 font-medium">Project</th>
                             <th scope="col" className="pb-2 font-medium">Status</th>
@@ -1032,7 +1029,7 @@ function TeamTable({ users }: { users: PerformanceSummary['users'] }) {
             <div className="no-scrollbar mt-4 overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                 <table className="w-full min-w-[30rem] text-left text-sm">
                     <thead>
-                        <tr className="text-xs uppercase tracking-wide text-slate-500">
+                        <tr className="bg-brand-100 text-xs uppercase tracking-wide text-brand-900 [&>th]:px-2 [&>th]:py-2">
                             <th scope="col" className="pb-2 font-medium">Member</th>
                             <th scope="col" className="pb-2 font-medium">Department</th>
                             <th scope="col" className="pb-2 font-medium">Done tickets</th>
@@ -1053,6 +1050,45 @@ function TeamTable({ users }: { users: PerformanceSummary['users'] }) {
                     </tbody>
                 </table>
             </div>
+        </SectionCard>
+    );
+}
+
+function PendingRegistrationsTable({
+    users,
+}: {
+    users: NonNullable<DashboardSummary['admin']>['pendingRegistrationsList'];
+}) {
+    return (
+        <SectionCard
+            title="Pending registrations"
+            description="Accounts waiting for approval."
+            action={
+                <Link href="/registrations" className="inline-flex min-h-11 -mr-2 items-center rounded-full px-2 text-xs font-medium text-brand-900 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900">
+                    Review
+                </Link>
+            }
+        >
+            {users.length > 0 ? (
+                <ul className="mt-4 divide-y divide-slate-100">
+                    {users.map((user) => (
+                        <li key={user.id} className="flex items-center justify-between gap-3 py-2">
+                            <div className="min-w-0">
+                                <p className="truncate text-sm font-medium text-slate-900">{user.name}</p>
+                                <p className="truncate text-xs text-slate-500">
+                                    @{user.username}
+                                    {user.department ? ` · ${user.department}` : ''}
+                                </p>
+                            </div>
+                            <span className="shrink-0 text-xs text-slate-500">
+                                {shortTimestamp(user.requestedAt)}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p className="mt-4 text-sm text-slate-500">No registrations waiting.</p>
+            )}
         </SectionCard>
     );
 }
@@ -1078,7 +1114,7 @@ function DepartmentOverviewTable({
             <div className="no-scrollbar mt-4 overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                 <table className="w-full min-w-[28rem] text-left text-sm">
                     <thead>
-                        <tr className="text-xs uppercase tracking-wide text-slate-500">
+                        <tr className="bg-brand-100 text-xs uppercase tracking-wide text-brand-900 [&>th]:px-2 [&>th]:py-2">
                             <th scope="col" className="pb-2 font-medium">Department</th>
                             <th scope="col" className="pb-2 text-right font-medium">Projects</th>
                             <th scope="col" className="pb-2 text-right font-medium">Active members</th>
