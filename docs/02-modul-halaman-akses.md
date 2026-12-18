@@ -157,6 +157,7 @@ Dibangun di `AppLayout` dari `getNavigation()`:
   - Superuser: Setting (anak: User control, Announcement text, Feature management) dan Asset (anak: Master asset, Data asset).
   - Manager: Department.
 - Item disembunyikan jika fitur tidak dimiliki.
+- Submenu tampil sebagai accordion saat sidebar terbuka, dan sebagai popup mengambang saat sidebar di-rail-kan. Tombol hide/show sidebar ada di topbar.
 
 ## 2.6 Middleware dan policy
 

@@ -192,6 +192,7 @@ Jadwalkan backup harian, simpan beberapa generasi, dan uji restore berkala.
 ### Otomatis
 
 - `php artisan test`: saat dokumen ini dibuat **208 tes lolos, 1126 assertion**. Angka bisa bertambah.
+- CI GitHub Actions (`.github/workflows/ci.yml`): PHP 8.3 + Node 22, memasang dependency, **membangun aset sebelum tes** (tes merender root Blade yang butuh Vite manifest), lalu `php artisan test`, `npm run typecheck`, dan `pint --test`.
 - Test memakai SQLite in-memory (`phpunit.xml`), broadcast `null`, queue sync, session array, dan `TRISCO_API_URL=http://trisco.test` dengan HTTP fake.
 - `npm run typecheck` (tsc) dan `npm run build`.
 

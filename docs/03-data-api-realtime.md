@@ -93,6 +93,14 @@ Profil hanya dipakai untuk data kepegawaian (identitas, jabatan, departemen, kon
    - Hanya perubahan nyata yang menulis ke database dan membroadcast.
 5. `Ticket::saved` membroadcast `TicketChanged` bila ada perubahan; `Ticket::created` juga membroadcast, karena `wasChanged()` kosong untuk insert.
 
+### Zona waktu tanggal Trisco
+
+API Trisco mengirim jam lokal Asia/Jakarta dengan akhiran `Z` (contoh `2026-12-07T08:54:03.000Z` berarti 08:54 WIB). Bukti: jam Issue/Solved mentah terkumpul di 07:00-16:00, yaitu jam kerja lokal.
+
+- `App\Support\TriscoDate` membaca nilai sebagai wall-clock Jakarta lalu menyimpannya sebagai UTC (konvensi Laravel).
+- Tampilan memakai zona Asia/Jakarta dan format 24 jam lewat `resources/js/lib/dates.ts`.
+- Nilai profil Trisco yang berupa tanggal saja tidak diubah zona waktunya.
+
 ### Batasan sync saat ini
 
 - API tidak mengisi field `Site`; lokasi hanya ada di teks `PIC_Issue` untuk sebagian tiket. Aplikasi memecah teks itu (Nama, Bagian, Site, IP, Keluhan) dan memakai `Site` hasil pecahan dengan fallback ke field asli.

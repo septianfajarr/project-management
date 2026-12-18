@@ -184,4 +184,5 @@ project-management/
 - **Data Trisco adalah sumber tiket**, tetapi status lokal yang sedang dipanggil antrian tidak boleh ditimpa mundur oleh sync.
 - **Realtime dengan cadangan**: Echo adalah jalur utama, polling adalah jaring pengaman.
 - **Kiosk dibatasi**: akun announcement hanya bisa ke layar antrian.
+- **Default terang**: tema terang dipakai secara default; mode gelap hanya aktif lewat toggle dan disimpan di `localStorage`.
 - **Data pribadi tidak ikut serialisasi**, dan kredensial hanya di `.env`.
