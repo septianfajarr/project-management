@@ -4,7 +4,7 @@ import AppLayout from '../../layouts/AppLayout';
 import PageHeader from '../../components/ui/PageHeader';
 import SelectField from '../../components/ui/SelectField';
 import { formatDateTime } from '../../lib/dates';
-import { cardBase, inputBase } from '../../lib/styles';
+import { inputBase } from '../../lib/styles';
 
 type TypeMeta = { key: string; label: string };
 
@@ -57,14 +57,16 @@ export default function ChangeLogs({ types, logs, filters }: Props) {
             <Head title="Maintenance change log" />
 
             <AppLayout contentClassName="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 2xl:p-8">
-                <div className="flex w-full flex-col gap-4">
+                <section className="flex min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
+                    <div className="p-4 pb-3">
                     <PageHeader
                         title="Change log & audit"
                         description="Every component change across maintenance assets."
                         backHref="/maintenance"
                     />
+                    </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2 px-4 pb-3">
                         <label htmlFor="log-search" className="sr-only">Search logs</label>
                         <input
                             id="log-search"
@@ -87,8 +89,7 @@ export default function ChangeLogs({ types, logs, filters }: Props) {
                         <span className="text-xs text-slate-500">{filtered.length} entries</span>
                     </div>
 
-                    <section className={`${cardBase}`}>
-                        <div className="no-scrollbar overflow-x-auto">
+                        <div className="no-scrollbar min-h-0 flex-1 overflow-auto border-t border-slate-200">
                             <table className="w-full min-w-[60rem] text-left text-sm">
                                 <thead>
                                     <tr className="bg-brand-100 text-xs uppercase tracking-wide text-brand-900">
@@ -129,8 +130,7 @@ export default function ChangeLogs({ types, logs, filters }: Props) {
                                 No change log entries match these filters.
                             </p>
                         )}
-                    </section>
-                </div>
+                </section>
             </AppLayout>
         </>
     );

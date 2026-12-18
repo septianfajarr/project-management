@@ -8,7 +8,7 @@ import Button from '../../components/ui/Button';
 import IconButton from '../../components/ui/IconButton';
 import SelectField from '../../components/ui/SelectField';
 import { CheckIcon, EditIcon, TrashIcon } from '../../components/ui/icons';
-import { cardBase, fieldInputClass } from '../../lib/styles';
+import { fieldInputClass } from '../../lib/styles';
 
 type TypeMeta = { key: string; label: string; items: Array<{ key: string; label: string }> };
 
@@ -105,14 +105,16 @@ export default function Schedules({ types, schedules, canDelete }: Props) {
             <Head title="Checklist templates" />
 
             <AppLayout contentClassName="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 2xl:p-8">
-                <div className="flex w-full flex-col gap-4">
+                <section className="flex min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
+                    <div className="p-4 pb-3">
                     <PageHeader
                         title="Checklist templates"
                         description="Master schedule and checklist items per asset category."
                         backHref="/maintenance"
                     />
+                    </div>
 
-                    <section className={`${cardBase} p-4`}>
+                    <div className="border-t border-slate-200 p-4">
                         <h2 className="text-sm font-semibold text-brand-900">
                             {editing ? `Edit ${editing.name}` : 'New schedule'}
                         </h2>
@@ -211,9 +213,9 @@ export default function Schedules({ types, schedules, canDelete }: Props) {
                                 </Button>
                             </div>
                         </form>
-                    </section>
+                    </div>
 
-                    <section className={`${cardBase}`}>
+                    <div className="border-t border-slate-200">
                         <div className="flex items-center justify-between gap-2 px-4 py-3">
                             <h2 className="text-sm font-semibold text-brand-900">Schedules</h2>
                             <p className="text-xs text-slate-500">{schedules.length} template(s)</p>
@@ -282,8 +284,8 @@ export default function Schedules({ types, schedules, canDelete }: Props) {
                                 No schedule templates yet.
                             </p>
                         )}
-                    </section>
-                </div>
+                    </div>
+                </section>
             </AppLayout>
 
             {deleting && (

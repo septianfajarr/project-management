@@ -69,7 +69,8 @@ export default function Index({ module, period, total, breakdown, recent, scope,
             <Head title="Reports" />
 
             <AppLayout contentClassName="no-scrollbar min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 2xl:p-8 xl:overflow-hidden">
-                <div className="flex min-h-0 w-full flex-col gap-4 xl:h-full">
+                <section className="flex min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5 xl:h-full">
+                    <div className="p-4 pb-3">
                     <PageHeader
                         title="Reports"
                         description="Daily, monthly, and yearly activity for tickets and security, with a custom date range for projects."
@@ -136,10 +137,11 @@ export default function Index({ module, period, total, breakdown, recent, scope,
                             </>
                         }
                     />
+                    </div>
 
-                    <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
-                        <div className="flex min-h-0 flex-col gap-4">
-                            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-brand-900/5">
+                    <div className="grid min-h-0 flex-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+                        <div className="flex min-h-0 flex-col">
+                            <div className="border-b border-slate-200 p-4">
                                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                                     {module === 'project'
                                         ? `Project activity, ${from} to ${to}`
@@ -151,9 +153,9 @@ export default function Index({ module, period, total, breakdown, recent, scope,
                                         ? 'No events recorded in this period.'
                                         : 'events recorded in this period.'}
                                 </p>
-                            </section>
+                            </div>
 
-                            <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
+                            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                                 <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-3 py-2">
                                     <h2 className="text-sm font-semibold text-brand-900">Recent activity</h2>
                                     <span className="text-xs text-slate-700">{recent.length} shown</span>
@@ -193,10 +195,10 @@ export default function Index({ module, period, total, breakdown, recent, scope,
                                         </p>
                                     )}
                                 </div>
-                            </section>
+                            </div>
                         </div>
 
-                        <section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
+                        <div className="flex min-h-0 flex-col overflow-hidden border-t border-slate-200 xl:border-l xl:border-t-0">
                             <div className="border-b border-slate-200 px-3 py-2">
                                 <h2 className="text-sm font-semibold text-brand-900">Events by type</h2>
                                 <p className="text-xs text-slate-700">What happened most in this period.</p>
@@ -231,9 +233,9 @@ export default function Index({ module, period, total, breakdown, recent, scope,
                                     </p>
                                 )}
                             </div>
-                        </section>
+                        </div>
                     </div>
-                </div>
+                </section>
             </AppLayout>
         </>
     );

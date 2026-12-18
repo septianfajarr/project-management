@@ -94,14 +94,16 @@ export default function Features({ users, features, groups, departments, roles }
             <Head title="Feature management" />
 
             <AppLayout contentClassName="min-h-0 flex-1 overflow-hidden p-4 sm:p-6 2xl:p-8">
-                <div className="flex h-full min-h-0 w-full flex-col gap-4">
+                <section className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
+                    <div className="p-4 pb-3">
                     <PageHeader
                         title="Feature management"
                         description="Check a feature to let a user use it. Unchecked means blocked."
                         backHref="/settings"
                     />
+                    </div>
 
-                    <div className="flex flex-wrap items-end gap-2">
+                    <div className="flex flex-wrap items-end gap-2 px-4 pb-3">
                         <div className="min-w-0 flex-1">
                             <label htmlFor="feature-search" className="sr-only">
                                 Search users
@@ -141,8 +143,7 @@ export default function Features({ users, features, groups, departments, roles }
                         <p className="pb-2.5 text-xs text-slate-700">{filtered.length} user(s)</p>
                     </div>
 
-                    <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
-                        <div className="no-scrollbar min-h-0 flex-1 overflow-auto">
+                        <div className="no-scrollbar min-h-0 flex-1 overflow-auto border-t border-slate-200">
                             {filtered.length > 0 ? (
                                 <table className="w-full text-left text-sm">
                                     <thead className="sticky top-0 z-10 bg-white">
@@ -243,13 +244,12 @@ export default function Features({ users, features, groups, departments, roles }
                                 <p className="px-5 py-16 text-center text-sm text-slate-500">No users match the filter.</p>
                             )}
                         </div>
-                    </section>
 
-                    <p className="text-xs text-slate-600">
+                    <p className="px-4 py-2 text-xs text-slate-600">
                         Superuser always has every feature and cannot be changed here. An empty row means the user
                         keeps only the pages that need no feature (dashboard, profile, their own requests).
                     </p>
-                </div>
+                </section>
             </AppLayout>
 
             {detailTarget && (

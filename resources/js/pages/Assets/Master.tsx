@@ -7,7 +7,7 @@ import IconButton from '../../components/ui/IconButton';
 import SelectField from '../../components/ui/SelectField';
 import PageHeader from '../../components/ui/PageHeader';
 import { EditIcon, TrashIcon } from '../../components/ui/icons';
-import { cardBase, fieldInputClass } from '../../lib/styles';
+import { fieldInputClass } from '../../lib/styles';
 
 type CategoryRow = {
     id: number;
@@ -141,13 +141,15 @@ export default function Master({ categories, subCategories }: Props) {
             <Head title="Master asset" />
 
             <AppLayout contentClassName="no-scrollbar min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 2xl:p-8">
-                <div className="flex w-full flex-col gap-4">
+                <section className="flex min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
+                    <div className="p-4 pb-3">
                     <PageHeader
                         title="Master asset"
                         description="Category and sub category reference data for the asset inventory."
                     />
+                    </div>
 
-                    <section className={cardBase}>
+                    <div className="border-t border-slate-200">
                         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                             <div>
                                 <h2 className="text-sm font-semibold text-brand-900">Data category</h2>
@@ -257,9 +259,9 @@ export default function Master({ categories, subCategories }: Props) {
                                 </tbody>
                             </table>
                         </div>
-                    </section>
+                    </div>
 
-                    <section className={cardBase}>
+                    <div className="border-t border-slate-200">
                         <div className="px-4 py-3">
                             <h2 className="text-sm font-semibold text-brand-900">Data sub category</h2>
                             <p className="text-xs text-slate-500">
@@ -403,8 +405,8 @@ export default function Master({ categories, subCategories }: Props) {
                                 </tbody>
                             </table>
                         </div>
-                    </section>
-                </div>
+                    </div>
+                </section>
             </AppLayout>
 
             {deleting && (

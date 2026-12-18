@@ -8,7 +8,7 @@ import Button from '../../components/ui/Button';
 import IconButton from '../../components/ui/IconButton';
 import { EditIcon, TrashIcon } from '../../components/ui/icons';
 import { formatDateTime } from '../../lib/dates';
-import { cardBase, fieldInputClass } from '../../lib/styles';
+import { fieldInputClass } from '../../lib/styles';
 
 type Item = { key: string; label: string };
 
@@ -132,21 +132,23 @@ export default function Checklist({ type, label, items, units, schedules, todayL
             <Head title={`${label} maintenance`} />
 
             <AppLayout contentClassName="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 2xl:p-8">
-                <div className="flex w-full flex-col gap-4">
+                <section className="flex min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
+                    <div className="p-4 pb-3">
                     <PageHeader
                         title={`${label} checklist`}
                         description={`Daily inspection · ${todayLabel} · ${schedules.length} active schedule${schedules.length === 1 ? '' : 's'}`}
                         backHref="/maintenance"
                     />
+                    </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2 px-4 pb-3">
                         <Button variant="secondary" onClick={() => router.visit('/maintenance/schedules')}>
                                 Checklist templates
                             </Button>
                             <Button onClick={openUnitCreate}>Add unit</Button>
                         </div>
 
-                    <section className={`${cardBase}`}>
+                    <div className="border-t border-slate-200">
                         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                             <h2 className="text-sm font-semibold text-brand-900">Units</h2>
                             <p className="text-xs text-slate-500">{units.length} unit(s)</p>
@@ -233,8 +235,8 @@ export default function Checklist({ type, label, items, units, schedules, todayL
                                 No units yet. Add the first {label} unit.
                             </p>
                         )}
-                    </section>
-                </div>
+                    </div>
+                </section>
             </AppLayout>
 
             {unitOpen && (

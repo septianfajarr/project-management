@@ -13,7 +13,7 @@ import SelectField from '../../components/ui/SelectField';
 import TableFilter from '../../components/ui/TableFilter';
 import { EditIcon, TrashIcon } from '../../components/ui/icons';
 import { formatDate, formatDateTime } from '../../lib/dates';
-import { cardBase, fieldInputClass, inputBase, textareaClass } from '../../lib/styles';
+import { fieldInputClass, inputBase, textareaClass } from '../../lib/styles';
 
 type AssetRow = {
     id: number;
@@ -261,7 +261,8 @@ export default function Index({
             <Head title="Data asset" />
 
             <AppLayout contentClassName="no-scrollbar min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 2xl:p-8 xl:overflow-hidden">
-                <div className="flex w-full flex-col gap-2.5 xl:h-full xl:min-h-0">
+                <section className="flex min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5 xl:h-full">
+                    <div className="p-4 pb-3">
                     <PageHeader
                         title="Data asset"
                         description="IT asset inventory"
@@ -300,13 +301,13 @@ export default function Index({
                             </>
                         }
                     />
+                    </div>
 
-                    <section className={`${cardBase} xl:flex xl:min-h-0 xl:flex-1 xl:flex-col xl:overflow-hidden`}>
                         <div
                             role="region"
                             aria-label="Asset inventory"
                             tabIndex={0}
-                            className="no-scrollbar overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 xl:min-h-0 xl:flex-1 xl:overflow-auto"
+                            className="no-scrollbar min-h-0 flex-1 overflow-auto border-t border-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                         >
                             <table className="w-full min-w-[64rem] border-collapse text-left text-sm">
                                 <thead className="sticky top-0 z-20 bg-slate-100 text-xs uppercase tracking-wide text-slate-700">
@@ -427,8 +428,7 @@ export default function Index({
                                 </div>
                             )}
                         </div>
-                    </section>
-                </div>
+                </section>
             </AppLayout>
 
             {formOpen && (
