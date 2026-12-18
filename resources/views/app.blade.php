@@ -7,10 +7,9 @@
 
         <script>
             (() => {
+                // Default terang. Mode gelap hanya aktif jika dipilih lewat toggle.
                 const stored = localStorage.getItem('theme');
-                const dark = stored
-                    ? stored === 'dark'
-                    : window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const dark = stored === 'dark';
                 document.documentElement.classList.toggle('dark', dark);
             })();
         </script>

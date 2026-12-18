@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes } from 'react';
 import { cn } from '../../lib/utils';
 
 const iconButtonVariants = cva(
-    'grid size-11 shrink-0 place-items-center rounded-full border transition duration-150 active:scale-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900',
+    'grid size-11 shrink-0 place-items-center rounded-xl border transition duration-150 active:scale-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900',
     {
         variants: {
             tone: {

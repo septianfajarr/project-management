@@ -11,7 +11,7 @@ export default function PasswordVisibilityButton({ visible, onToggle }: Password
             aria-label={visible ? 'Hide password' : 'Show password'}
             aria-pressed={visible}
             title={visible ? 'Hide password' : 'Show password'}
-            className="absolute inset-y-0 right-0.5 my-auto grid size-11 place-items-center rounded-full text-brand-900 transition hover:bg-brand-100 active:bg-brand-300/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900"
+            className="absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-brand-900 transition after:absolute after:-inset-1 after:content-[''] hover:bg-brand-100 active:bg-brand-300/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900"
         >
             {visible ? <EyeOffIcon /> : <EyeIcon />}
         </button>

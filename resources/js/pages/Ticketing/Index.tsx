@@ -6,12 +6,10 @@ import {
     getCoreRowModel,
     getSortedRowModel,
     useReactTable,
-    type RowSelectionState,
     type SortingState,
 } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import useTicketRealtime from '../../hooks/useTicketRealtime';
-import Modal from '../../components/Modal';
 import Button, { buttonVariants } from '../../components/ui/Button';
 import { CheckIcon, FilterIcon } from '../../components/ui/icons';
 import { inputBase } from '../../lib/styles';
@@ -44,7 +42,6 @@ type Props = {
     tickets: TicketRow[];
     statuses: string[];
     canSyncTrisco: boolean;
-    canDelete: boolean;
 };
 
 type FilterOption = {
@@ -146,9 +143,21 @@ function elapsedLabel(startValue: string | null, endValue: string | null): strin
     const hours = Math.floor((totalSeconds % 86400) / 3600);
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
-    const pad = (part: number) => String(part).padStart(2, '0');
+    const parts: string[] = [];
 
-    return `${days} Hari (${pad(hours)}:${pad(minutes)}:${pad(seconds)})`;
+    if (days > 0) {
+        parts.push(`${days}hari`);
+    }
+
+    if (hours > 0) {
+        parts.push(`${hours}j`);
+    }
+
+    if (minutes > 0) {
+        parts.push(`${minutes}mnt`);
+    }
+
+    return parts.length > 0 ? parts.join(' ') : `${seconds}dtk`;
 }
 
 function dateText(value: string | null): string {
@@ -161,12 +170,9 @@ function dateText(value: string | null): string {
     return Number.isNaN(date.getTime()) ? value : formatDateTime(value);
 }
 
-export default function Index({ tickets, statuses, canSyncTrisco, canDelete }: Props) {
+export default function Index({ tickets, statuses, canSyncTrisco }: Props) {
     const [query, setQuery] = useState('');
     const [status, setStatus] = useState('all');
-    const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-    const [deleting, setDeleting] = useState(false);
-    const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const [sorting, setSorting] = useState<SortingState>([]);
 
     // Daftar tiket ikut berubah tanpa refresh saat sync/antrian mengubah tiket.
@@ -200,38 +206,6 @@ export default function Index({ tickets, statuses, canSyncTrisco, canDelete }: P
         const columnHelper = createColumnHelper<TicketRow>();
 
         return [
-            ...(canDelete
-                ? [
-                      columnHelper.display({
-                          id: 'select',
-                          header: ({ table }) => (
-                              <input
-                                  type="checkbox"
-                                  checked={table.getIsAllRowsSelected()}
-                                  onChange={table.getToggleAllRowsSelectedHandler()}
-                                  ref={(element) => {
-                                      if (element) {
-                                          element.indeterminate =
-                                              table.getIsSomeRowsSelected() &&
-                                              !table.getIsAllRowsSelected();
-                                      }
-                                  }}
-                                  aria-label="Pilih semua ticket yang difilter"
-                                  className="size-4 rounded border-brand-600 accent-brand-900"
-                              />
-                          ),
-                          cell: ({ row }) => (
-                              <input
-                                  type="checkbox"
-                                  checked={row.getIsSelected()}
-                                  onChange={row.getToggleSelectedHandler()}
-                                  aria-label={`Pilih ${row.original.subject}`}
-                                  className="size-4 rounded border-brand-600 accent-brand-900"
-                              />
-                          ),
-                      }),
-                  ]
-                : []),
             columnHelper.display({
                 id: 'no',
                 header: 'No',
@@ -249,7 +223,8 @@ export default function Index({ tickets, statuses, canSyncTrisco, canDelete }: P
                 cell: (info) => (
                     <Link
                         href={`/tickets/${info.row.original.id}`}
-                        className="whitespace-nowrap font-medium text-brand-900 underline-offset-4 hover:underline"
+                        title={info.getValue() ?? undefined}
+                        className="block truncate font-medium text-brand-900 underline-offset-4 hover:underline"
                     >
                         {info.getValue() ?? `#${info.row.original.id}`}
                     </Link>
@@ -308,12 +283,20 @@ export default function Index({ tickets, statuses, canSyncTrisco, canDelete }: P
             }),
             columnHelper.accessor('category', {
                 header: 'Category',
-                cell: (info) => <span className="whitespace-nowrap">{info.getValue()}</span>,
+                cell: (info) => (
+                    <span className="block truncate" title={info.getValue() ?? undefined}>
+                        {info.getValue()}
+                    </span>
+                ),
                 enableSorting: false,
             }),
             columnHelper.accessor('site', {
                 header: 'Site',
-                cell: (info) => info.getValue() ?? '-',
+                cell: (info) => (
+                    <span className="block truncate" title={info.getValue() ?? undefined}>
+                        {info.getValue() ?? '-'}
+                    </span>
+                ),
                 enableSorting: false,
             }),
             columnHelper.accessor('issue', {
@@ -331,8 +314,17 @@ export default function Index({ tickets, statuses, canSyncTrisco, canDelete }: P
             }),
             columnHelper.accessor('pic', {
                 header: 'PIC',
-                cell: (info) =>
-                    info.getValue() ?? <span className="text-slate-500">Not yet responded</span>,
+                cell: (info) => {
+                    const value = info.getValue();
+
+                    return value ? (
+                        <span className="block truncate" title={value}>
+                            {value}
+                        </span>
+                    ) : (
+                        <span className="block truncate text-slate-500">Not yet responded</span>
+                    );
+                },
                 enableSorting: false,
             }),
             columnHelper.accessor('respondDate', {
@@ -350,127 +342,91 @@ export default function Index({ tickets, statuses, canSyncTrisco, canDelete }: P
                 ),
             }),
         ];
-    }, [canDelete, status, statusOptions]);
+    }, [status, statusOptions]);
 
     const table = useReactTable({
         data: filtered,
         columns,
-        state: { rowSelection, sorting },
-        onRowSelectionChange: setRowSelection,
+        state: { sorting },
         onSortingChange: setSorting,
-        enableRowSelection: () => canDelete,
         getRowId: (row) => String(row.id),
         getCoreRowModel: getCoreRowModel(),
         getSortedRowModel: getSortedRowModel(),
     });
-
-    const selected = table.getSelectedRowModel().rows.map((row) => row.original.id);
-
-    const clearSelection = () => {
-        table.resetRowSelection();
-    };
-
-    const deleteSelected = () => {
-        if (selected.length === 0) {
-            return;
-        }
-
-        setDeleteConfirmOpen(true);
-    };
-
-    const confirmDeleteSelected = () => {
-        if (selected.length === 0) {
-            setDeleteConfirmOpen(false);
-            return;
-        }
-
-        setDeleting(true);
-
-        router.delete('/tickets', {
-            data: { ids: selected },
-            preserveScroll: true,
-            onSuccess: () => {
-                table.resetRowSelection();
-                setDeleteConfirmOpen(false);
-            },
-            onFinish: () => setDeleting(false),
-        });
-    };
 
     return (
         <>
             <Head title="Tickets" />
 
             <AppLayout contentClassName="min-h-0 flex-1 overflow-hidden p-4 sm:p-6 2xl:p-8">
-                <div className="flex h-full w-full flex-col gap-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
+                    <header className="flex shrink-0 flex-col gap-3 border-b border-slate-200 p-4">
                         <div>
                             <h1 className="text-xl font-semibold text-brand-900">Tickets</h1>
                             <p className="text-sm text-slate-700">Track internal support tickets from Trisco Mobile.</p>
                         </div>
+
                         <div className="flex flex-wrap items-center gap-2">
-                            <Link href="/ticket-queue" className={buttonVariants({ variant: 'secondary' })}>
-                                Notification board
-                            </Link>
-                            {canSyncTrisco && (
-                                <Button
-                                    variant="secondary"
-                                    onClick={() => router.post('/tickets/sync-trisco', {}, { preserveScroll: true })}
-                                >
-                                    <svg
-                                        aria-hidden="true"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="1.8"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        className="size-4"
+                            <label htmlFor="ticket-search" className="sr-only">
+                                Search tickets
+                            </label>
+                            <input
+                                id="ticket-search"
+                                type="search"
+                                value={query}
+                                onChange={(event) => setQuery(event.target.value)}
+                                placeholder="Search ticket, issue, PIC, site"
+                                className={`${inputBase} w-full sm:w-80`}
+                            />
+
+                            <p className="text-xs text-slate-700">{filtered.length} ticket(s)</p>
+
+
+                            <div className="ml-auto flex flex-wrap items-center gap-2">
+                                <Link href="/ticket-queue" className={buttonVariants({ variant: 'secondary' })}>
+                                    Notification board
+                                </Link>
+                                {canSyncTrisco && (
+                                    <Button
+                                        variant="secondary"
+                                        onClick={() => router.post('/tickets/sync-trisco', {}, { preserveScroll: true })}
                                     >
-                                        <path d="M20 11a8 8 0 1 0-2.3 5.7" />
-                                        <path d="M20 4v7h-7" />
-                                    </svg>
-                                    Sync Trisco
-                                </Button>
-                            )}
+                                        <svg
+                                            aria-hidden="true"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="1.8"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            className="size-4"
+                                        >
+                                            <path d="M20 11a8 8 0 1 0-2.3 5.7" />
+                                            <path d="M20 4v7h-7" />
+                                        </svg>
+                                        Sync Trisco
+                                    </Button>
+                                )}
+                            </div>
                         </div>
-                    </div>
+                    </header>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                        <label htmlFor="ticket-search" className="sr-only">
-                            Search tickets
-                        </label>
-                        <input
-                            id="ticket-search"
-                            type="search"
-                            value={query}
-                            onChange={(event) => setQuery(event.target.value)}
-                            placeholder="Search ticket, issue, PIC, site"
-                            className={`${inputBase} w-full sm:w-80`}
-                        />
-
-                        <p className="text-xs text-slate-700">{filtered.length} ticket(s)</p>
-
-                        {canDelete && selected.length > 0 && (
-                            <>
-                                <Button
-                                    variant="outline"
-                                    onClick={deleteSelected}
-                                    className="border-red-600 text-red-700 hover:border-red-700 hover:bg-red-50"
-                                >
-                                    Hapus terpilah ({selected.length})
-                                </Button>
-                                <Button variant="ghost" onClick={clearSelection}>
-                                    Hapus pilihan
-                                </Button>
-                            </>
-                        )}
-                    </div>
-
-                    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
-                        <div className="min-h-0 flex-1 overflow-auto [scrollbar-color:var(--color-brand-600)_var(--color-brand-50)]">
-                            <table className="w-full min-w-[1500px] border-collapse text-left text-sm">
-                                <thead className="sticky top-0 z-10 bg-slate-100 text-xs uppercase tracking-wide text-slate-700">
+                    <div className="no-scrollbar min-h-0 flex-1 overflow-auto">
+                            <table className="w-full min-w-[84rem] table-fixed border-collapse text-left text-sm">
+                                <colgroup>
+                                    <col className="w-11" />
+                                    <col className="w-16" />
+                                    <col className="w-[9.5rem]" />
+                                    <col className="w-24" />
+                                    <col className="w-[9.5rem]" />
+                                    <col className="w-44" />
+                                    <col className="w-14" />
+                                    <col />
+                                    <col className="w-32" />
+                                    <col className="w-[9.5rem]" />
+                                    <col className="w-[8rem]" />
+                                </colgroup>
+                                <thead className="sticky top-0 z-10 bg-brand-100 text-xs uppercase tracking-wide text-brand-900">
                                     {table.getHeaderGroups().map((headerGroup) => (
                                         <tr key={headerGroup.id}>
                                             {headerGroup.headers.map((header) => (
@@ -479,8 +435,8 @@ export default function Index({ tickets, statuses, canSyncTrisco, canDelete }: P
                                                     scope="col"
                                                     className={
                                                         header.column.id === 'select'
-                                                            ? 'w-12 px-4 py-3'
-                                                            : 'px-4 py-3 font-semibold'
+                                                            ? 'w-12 px-3 py-2'
+                                                            : 'whitespace-nowrap px-3 py-2 font-semibold'
                                                     }
                                                 >
                                                     {header.isPlaceholder
@@ -498,7 +454,7 @@ export default function Index({ tickets, statuses, canSyncTrisco, canDelete }: P
                                     {table.getRowModel().rows.map((row) => (
                                         <tr key={row.id} className="transition hover:bg-slate-100/60">
                                             {row.getVisibleCells().map((cell) => (
-                                                <td key={cell.id} className="px-4 py-3">
+                                                <td key={cell.id} className="overflow-hidden px-3 py-2">
                                                     {flexRender(
                                                         cell.column.columnDef.cell,
                                                         cell.getContext(),
@@ -513,31 +469,9 @@ export default function Index({ tickets, statuses, canSyncTrisco, canDelete }: P
                             {filtered.length === 0 && (
                                 <p className="px-4 py-12 text-center text-sm text-slate-700">No tickets found.</p>
                             )}
-                        </div>
                     </div>
                 </div>
             </AppLayout>
-
-            {deleteConfirmOpen && (
-                <Modal title="Delete tickets" onClose={() => (deleting ? undefined : setDeleteConfirmOpen(false))}>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-700">
-                        Delete {selected.length} selected ticket(s)? Comments and history will also be removed. This
-                        cannot be undone.
-                    </p>
-                    <div className="mt-5 flex justify-end gap-2">
-                        <Button
-                            variant="secondary"
-                            onClick={() => setDeleteConfirmOpen(false)}
-                            disabled={deleting}
-                        >
-                            No
-                        </Button>
-                        <Button variant="danger" onClick={confirmDeleteSelected} disabled={deleting}>
-                            {deleting ? 'Deleting…' : 'Yes, delete'}
-                        </Button>
-                    </div>
-                </Modal>
-            )}
         </>
     );
 }

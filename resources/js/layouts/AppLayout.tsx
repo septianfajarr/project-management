@@ -1,6 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { Combobox, ComboboxInput, ComboboxOption, ComboboxOptions, Dialog, DialogBackdrop, DialogPanel, Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { Dialog, DialogBackdrop, DialogPanel, Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
+import { type ReactNode, useEffect, useState } from 'react';
 import FlashToaster from '../components/FlashToaster';
 import { ChevronDownIcon, CloseIcon, LogoutIcon, MoonIcon, SunIcon, UserIcon } from '../components/ui/icons';
 import TriscoLogo from '../components/TriscoLogo';
@@ -59,14 +59,6 @@ export default function AppLayout({ children, contentClassName }: AppLayoutProps
         setNavBadges(page.props.navBadges ?? { tickets: 0, projects: 0 });
     }, [page.props.navBadges]);
 
-    const navigation = getNavigation(
-        auth.user?.role ?? null,
-        navBadges,
-        auth.user?.canHandleTickets ?? false,
-        auth.user?.features ?? [],
-    );
-    const destinations = navDestinations(navigation);
-
     const [collapsed, setCollapsed] = useState(() => {
         const stored = window.localStorage.getItem('app-sidebar-collapsed');
 
@@ -103,7 +95,7 @@ export default function AppLayout({ children, contentClassName }: AppLayoutProps
             <div className="app-canvas grid h-dvh grid-cols-1 grid-rows-1 overflow-hidden text-slate-900 lg:grid-cols-[auto_minmax(0,1fr)]">
                 <aside
                     id="app-sidebar"
-                    className={`hidden border-r border-slate-200 bg-white transition-[width] duration-300 ease-out lg:block ${
+                    className={`hidden border-r border-slate-200 bg-white transition-[width] duration-300 ease-out dark:border-cyan-400/30 lg:block ${
                         collapsed ? 'w-20' : 'w-56 2xl:w-64'
                     }`}
                 >
@@ -111,7 +103,7 @@ export default function AppLayout({ children, contentClassName }: AppLayoutProps
                 </aside>
 
                 <div className="flex min-h-0 min-w-0 flex-col">
-                    <header className="mx-3 mt-3 flex h-16 shrink-0 items-center gap-2 rounded-2xl border border-slate-200/80 bg-white/85 px-3 shadow-lg shadow-brand-900/5 backdrop-blur-md sm:mx-4 sm:mt-4 sm:gap-3 sm:px-4 2xl:mx-6 2xl:mt-6">
+                    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-slate-200 bg-white px-3 sm:gap-3 sm:px-4 2xl:px-6 dark:border-cyan-400/40 dark:shadow-[0_12px_30px_-14px_rgba(34,211,238,0.85)]">
                         <button
                             type="button"
                             onClick={() => setMobileOpen(true)}
@@ -119,7 +111,7 @@ export default function AppLayout({ children, contentClassName }: AppLayoutProps
                             title="Open navigation"
                             aria-expanded={mobileOpen}
                             aria-controls="mobile-navigation"
-                            className="grid size-11 place-items-center rounded-full text-brand-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900 lg:hidden"
+                            className="grid size-11 place-items-center rounded-xl text-brand-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900 lg:hidden"
                         >
                             <MenuIcon />
                         </button>
@@ -127,21 +119,19 @@ export default function AppLayout({ children, contentClassName }: AppLayoutProps
                         <button
                             type="button"
                             onClick={toggleCollapsed}
-                            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                            aria-label={collapsed ? 'Show sidebar' : 'Hide sidebar'}
+                            title={collapsed ? 'Show sidebar' : 'Hide sidebar'}
                             aria-expanded={!collapsed}
                             aria-controls="app-sidebar"
-                            className="hidden size-11 place-items-center rounded-full text-brand-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900 lg:grid"
+                            className="hidden size-11 place-items-center rounded-xl text-brand-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900 lg:grid"
                         >
-                            <PanelIcon />
+                            <CollapseIcon collapsed={collapsed} />
                         </button>
 
-                        <div className="min-w-0 flex-1">
-                            <GlobalSearch destinations={destinations} />
+                        <div className="ml-auto flex items-center gap-2">
+                            <NotificationMenu notifications={notifications} />
+                            <UserMenu user={auth.user} />
                         </div>
-
-                        <NotificationMenu notifications={notifications} />
-                        <UserMenu user={auth.user} />
                     </header>
 
                     <main
@@ -223,7 +213,7 @@ function SidebarContent({
     return (
         <div className="flex h-full flex-col">
             <div
-                className={`flex h-16 shrink-0 items-center border-b border-slate-200 ${
+                className={`flex h-16 shrink-0 items-center border-b border-slate-200 dark:border-cyan-400/20 ${
                     collapsed ? 'justify-center px-2' : 'justify-between gap-3 px-4'
                 }`}
             >
@@ -245,14 +235,14 @@ function SidebarContent({
                         onClick={onClose}
                         aria-label="Close navigation"
                         title="Close navigation"
-                        className="grid size-11 place-items-center rounded-full text-brand-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900"
+                        className="grid size-11 place-items-center rounded-xl text-brand-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900"
                     >
                         <CloseIcon className="size-5" />
                     </button>
                 )}
             </div>
 
-            <nav aria-label="Main navigation" className="min-h-0 flex-1 overflow-y-auto px-2 py-4">
+            <nav aria-label="Main navigation" className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-2 py-4">
                 <NavGroup
                     label=""
                     items={navigation.primary}
@@ -315,6 +305,7 @@ function NavGroup({
                                 collapsed={collapsed}
                                 isActive={isActive}
                                 onNavigate={onNavigate}
+                                drawer={onNavigate !== undefined}
                             />
                         </li>
                     ))}
@@ -331,16 +322,41 @@ function ChevronIcon({ open }: { open: boolean }) {
     );
 }
 
+function CollapseIcon({ collapsed }: { collapsed: boolean }) {
+    return (
+        <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="size-5"
+        >
+            <rect x="3" y="4" width="18" height="16" rx="3" />
+            <path d="M9 4v16" />
+            <path
+                d="M15.5 9.5 13 12l2.5 2.5"
+                className={`transition-transform duration-200 ease-out ${collapsed ? 'rotate-180' : ''}`}
+                style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+            />
+        </svg>
+    );
+}
+
 function NavLink({
     item,
     collapsed,
     isActive,
     onNavigate,
+    drawer = false,
 }: {
     item: NavItem;
     collapsed: boolean;
     isActive: (href: string) => boolean;
     onNavigate?: () => void;
+    drawer?: boolean;
 }) {
     const active = isActive(item.href);
     const childActive = item.children?.some((child) => isActive(child.href)) ?? false;
@@ -357,7 +373,7 @@ function NavLink({
             <span
                 aria-disabled="true"
                 title={`${item.label} (coming soon)`}
-                className={`flex min-h-11 items-center gap-3 rounded-full px-3 text-sm font-medium text-slate-500 ${
+                className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-slate-500 ${
                     collapsed ? 'justify-center' : ''
                 }`}
             >
@@ -374,86 +390,146 @@ function NavLink({
         );
     }
 
-    return (
-        <div>
-            <div
-                className={`relative flex min-h-11 items-center rounded-full text-sm font-medium transition ${
-                    collapsed ? 'justify-center' : ''
-                } ${active ? 'bg-brand-900 text-white' : 'text-brand-900 hover:bg-slate-100'}`}
-            >
-                {item.children?.length && !collapsed ? (
+    const highlighted = active || childActive;
+    const rowClass = `relative flex min-h-11 items-center rounded-xl text-sm font-medium transition ${
+        collapsed ? 'justify-center' : ''
+    } ${
+        highlighted
+            ? 'border-l-2 border-brand-600 bg-brand-50 font-medium text-brand-900 dark:border-cyan-400 dark:bg-cyan-400/10 dark:text-cyan-100 dark:shadow-[0_0_14px_-4px_rgba(34,211,238,0.35)]'
+            : 'text-brand-900 hover:bg-slate-100 dark:hover:bg-cyan-400/10'
+    }`;
+
+    const label = (
+        <>
+            <span aria-hidden="true" className="shrink-0">
+                {item.icon}
+            </span>
+            <span className={collapsed ? 'sr-only' : 'truncate'}>{item.label}</span>
+        </>
+    );
+
+    // Panel terbuka (desktop) dan drawer mobile: submenu accordion inline.
+    if ((drawer || !collapsed) && item.children?.length) {
+        return (
+            <div>
+                <div className={rowClass}>
                     <button
                         type="button"
                         onClick={() => setOpen((current) => !current)}
                         aria-expanded={open}
-                        className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-full px-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900"
+                        className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl px-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900"
                     >
-                        <span aria-hidden="true" className="shrink-0">
-                            {item.icon}
-                        </span>
-                        <span className="truncate">{item.label}</span>
+                        {label}
                         <span className="ml-auto shrink-0">
                             <ChevronIcon open={open} />
                         </span>
                     </button>
-                ) : (
-                    <Link
-                        href={item.href}
-                        onClick={onNavigate}
-                        aria-current={active ? 'page' : undefined}
-                        aria-label={
-                            item.badge ? `${item.label}, ${item.badge} unread messages` : undefined
-                        }
-                        title={collapsed ? item.label : undefined}
-                        className={`flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-full px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900 ${
-                            collapsed ? 'justify-center' : ''
-                        }`}
-                    >
-                        <span aria-hidden="true" className="shrink-0">
-                            {item.icon}
-                        </span>
-                        <span className={collapsed ? 'sr-only' : 'truncate'}>{item.label}</span>
-                        {item.badge ? (
-                            <>
-                                <span
-                                    aria-hidden="true"
-                                    className={`grid size-4 place-items-center rounded-full bg-red-600 text-white ${
-                                        collapsed ? 'absolute right-1 top-1' : 'ml-auto'
-                                    }`}
-                                >
-                                    <StarIcon />
-                                </span>
-                                <span className="sr-only">{item.badge} unread</span>
-                            </>
-                        ) : null}
-                    </Link>
+                </div>
+
+                {open && (
+                    <ul className="ml-5 mt-1 space-y-0.5 border-l border-slate-200 pl-3">
+                        {item.children.map((child) => {
+                            const childIsActive = isActive(child.href);
+
+                            return (
+                                <li key={child.href}>
+                                    <Link
+                                        href={child.href}
+                                        onClick={onNavigate}
+                                        aria-current={childIsActive ? 'page' : undefined}
+                                        className={`flex min-h-9 items-center rounded-xl px-3 text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900 ${
+                                            childIsActive
+                                                ? 'bg-brand-50 font-semibold text-brand-900'
+                                                : 'text-slate-600 hover:bg-slate-100 hover:text-brand-900'
+                                        }`}
+                                    >
+                                        {child.label}
+                                    </Link>
+                                </li>
+                            );
+                        })}
+                    </ul>
                 )}
             </div>
+        );
+    }
 
-            {item.children?.length && open && !collapsed ? (
-                <ul className="ml-5 mt-1 space-y-0.5 border-l border-slate-200 pl-3">
+    // Panel tertutup (rail ikon): submenu muncul sebagai popup mengambang.
+    if (item.children?.length && collapsed) {
+        return (
+            <Menu as="div" className="relative">
+                <MenuButton
+                    title={collapsed ? item.label : undefined}
+                    className={`w-full ${rowClass} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900`}
+                >
+                    {label}
+                    {!collapsed && (
+                        <span className="ml-auto shrink-0">
+                            <ChevronDownIcon className="size-3.5 -rotate-90" />
+                        </span>
+                    )}
+                </MenuButton>
+
+                <MenuItems
+                    anchor="right start"
+                    className="z-40 w-56 rounded-xl border border-slate-200 bg-white p-1 text-sm text-brand-900 shadow-xl shadow-brand-900/10 transition duration-150 ease-out [--anchor-gap:0.5rem] data-[closed]:scale-95 data-[closed]:opacity-0 dark:border-slate-700"
+                >
                     {item.children.map((child) => {
                         const childIsActive = isActive(child.href);
 
                         return (
-                            <li key={child.href}>
-                                <Link
-                                    href={child.href}
-                                    onClick={onNavigate}
-                                    aria-current={childIsActive ? 'page' : undefined}
-                                    className={`flex min-h-9 items-center rounded-full px-3 text-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900 ${
-                                        childIsActive
-                                            ? 'bg-brand-50 font-semibold text-brand-900'
-                                            : 'text-slate-600 hover:bg-slate-100 hover:text-brand-900'
-                                    }`}
-                                >
-                                    {child.label}
-                                </Link>
-                            </li>
+                            <MenuItem
+                                key={child.href}
+                                as={Link}
+                                href={child.href}
+                                onClick={onNavigate}
+                                aria-current={childIsActive ? 'page' : undefined}
+                                className={`flex min-h-9 items-center rounded-lg px-3 transition data-[focus]:bg-slate-100 data-[focus]:text-brand-900 ${
+                                    childIsActive
+                                        ? 'bg-brand-50 font-semibold text-brand-900 dark:bg-cyan-400/10 dark:text-cyan-100'
+                                        : 'text-slate-600'
+                                }`}
+                            >
+                                {child.label}
+                            </MenuItem>
                         );
                     })}
-                </ul>
-            ) : null}
+                </MenuItems>
+            </Menu>
+        );
+    }
+
+    return (
+        <div>
+            <div className={rowClass}>
+                <Link
+                    href={item.href}
+                    onClick={onNavigate}
+                    aria-current={active ? 'page' : undefined}
+                    aria-label={
+                        item.badge ? `${item.label}, ${item.badge} unread messages` : undefined
+                    }
+                    title={collapsed ? item.label : undefined}
+                    className={`flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900 ${
+                        collapsed ? 'justify-center' : ''
+                    }`}
+                >
+                    {label}
+                    {item.badge ? (
+                        <>
+                            <span
+                                aria-hidden="true"
+                                className={`grid size-4 place-items-center rounded-full bg-red-600 text-white ${
+                                    collapsed ? 'absolute right-1 top-1' : 'ml-auto'
+                                }`}
+                            >
+                                <StarIcon />
+                            </span>
+                            <span className="sr-only">{item.badge} unread</span>
+                        </>
+                    ) : null}
+                </Link>
+            </div>
         </div>
     );
 }
@@ -466,76 +542,6 @@ function StarIcon() {
     );
 }
 
-function GlobalSearch({ destinations }: { destinations: NavItem[] }) {
-    const [query, setQuery] = useState('');
-
-    const matches = useMemo(() => {
-        const term = query.trim().toLowerCase();
-
-        if (!term) {
-            return destinations;
-        }
-
-        return destinations.filter((item) => item.label.toLowerCase().includes(term));
-    }, [destinations, query]);
-
-    return (
-        <Combobox
-            value={null}
-            onChange={(item: NavItem | null) => {
-                if (item) {
-                    setQuery('');
-                    router.visit(item.href);
-                }
-            }}
-            onClose={() => setQuery('')}
-        >
-            <div className="relative w-full max-w-xl 2xl:max-w-2xl">
-                <label htmlFor="global-search" className="sr-only">
-                    Global search
-                </label>
-                <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-3 z-10 grid place-items-center text-brand-600"
-                >
-                    <SearchIcon />
-                </span>
-                <ComboboxInput
-                    id="global-search"
-                    placeholder="Search pages and actions"
-                    autoComplete="off"
-                    onChange={(event) => setQuery(event.target.value)}
-                    className="h-11 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-4 text-sm text-brand-900 outline-none transition hover:border-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600"
-                />
-
-                <ComboboxOptions
-                    anchor="bottom start"
-                    className="z-30 w-[var(--input-width)] overflow-hidden rounded-2xl border border-slate-200 bg-white py-1 shadow-xl [--anchor-gap:0.5rem]"
-                >
-                    {matches.length > 0 ? (
-                        matches.map((item) => (
-                            <ComboboxOption
-                                key={item.href}
-                                value={item}
-                                className="flex cursor-pointer items-center gap-2 px-4 py-2.5 text-sm text-slate-800 data-[focus]:bg-slate-100 data-[focus]:text-brand-900"
-                            >
-                                <span aria-hidden="true" className="shrink-0 text-brand-600">
-                                    {item.icon}
-                                </span>
-                                <span className="min-w-0 truncate" title={item.label}>
-                                    {item.label}
-                                </span>
-                            </ComboboxOption>
-                        ))
-                    ) : (
-                        <div className="px-4 py-3 text-sm text-slate-500">No matching pages.</div>
-                    )}
-                </ComboboxOptions>
-            </div>
-        </Combobox>
-    );
-}
-
 function NotificationMenu({ notifications }: { notifications: SharedProps['notifications'] }) {
     const total = notifications.reduce((sum, item) => sum + item.count, 0);
 
@@ -545,7 +551,7 @@ function NotificationMenu({ notifications }: { notifications: SharedProps['notif
                 type="button"
                 aria-label={total > 0 ? `Notifications, ${total} unread` : 'Notifications'}
                 title="Notifications"
-                className="relative grid size-11 place-items-center rounded-full text-brand-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900"
+                className="relative grid size-11 place-items-center rounded-xl text-brand-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900"
             >
                 <BellIcon />
                 {total > 0 && (
@@ -635,7 +641,7 @@ function UserMenu({ user }: { user: SharedProps['auth']['user'] }) {
                 type="button"
                 aria-label={`${user?.name ?? 'User'} ${roleLabel(user?.role)} - open user menu`}
                 title="User menu"
-                className="flex min-h-11 items-center gap-2 rounded-full px-1.5 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900"
+                className="flex min-h-11 items-center gap-2 rounded-xl px-1.5 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900"
             >
                 {user?.avatar ? (
                     <img
@@ -691,7 +697,7 @@ function UserMenu({ user }: { user: SharedProps['auth']['user'] }) {
                     as="button"
                     type="button"
                     onClick={() => router.post('/logout')}
-                    className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-red-700 transition data-[focus]:bg-red-50"
+                    className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-red-700 transition data-[focus]:bg-red-50 dark:data-[focus]:bg-red-950/50"
                 >
                     <LogoutIcon className="size-5" />
                     Sign out
@@ -914,24 +920,6 @@ function MenuIcon() {
     return (
         <Icon>
             <path d="M4 7h16M4 12h16M4 17h16" />
-        </Icon>
-    );
-}
-
-function PanelIcon() {
-    return (
-        <Icon>
-            <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
-            <path d="M9.5 4.5v15" />
-        </Icon>
-    );
-}
-
-function SearchIcon() {
-    return (
-        <Icon>
-            <circle cx="11" cy="11" r="6.5" />
-            <path d="m16 16 4 4" />
         </Icon>
     );
 }

@@ -181,6 +181,53 @@ class DashboardController extends Controller
             ];
         }
 
+        // Performa harian dari tiket, 7 hari terakhir menurut tanggal Jakarta.
+        // Superuser: semua; manager: departemennya; user lain: tiketnya sendiri.
+        $jakarta = 'Asia/Jakarta';
+        $todayJakarta = now($jakarta)->startOfDay();
+        $rangeStartUtc = $todayJakarta->copy()->subDays(6)->utc();
+
+        $dailyQuery = Ticket::query();
+
+        if (! $isSuperuser) {
+            if ($user->role === User::ROLE_MANAGER) {
+                $dailyQuery->where('department_id', $user->department_id);
+            } else {
+                $dailyQuery->where('assignee_id', $user->id);
+            }
+        }
+
+        $dailyTicketsRaw = $dailyQuery
+            ->where(fn ($query) => $query
+                ->where('created_at', '>=', $rangeStartUtc)
+                ->orWhere('done_at', '>=', $rangeStartUtc))
+            ->get(['created_at', 'done_at']);
+
+        $dailyTickets = collect(range(6, 0))
+            ->map(function (int $daysAgo) use ($todayJakarta, $dailyTicketsRaw, $jakarta) {
+                $date = $todayJakarta->copy()->subDays($daysAgo);
+                $key = $date->toDateString();
+
+                return [
+                    'date' => $key,
+                    'label' => $date->format('D'),
+                    'day' => (int) $date->format('j'),
+                    'created' => $dailyTicketsRaw
+                        ->filter(fn (Ticket $ticket) => $ticket->created_at?->timezone($jakarta)->toDateString() === $key)
+                        ->count(),
+                    'done' => $dailyTicketsRaw
+                        ->filter(fn (Ticket $ticket) => $ticket->done_at?->timezone($jakarta)->toDateString() === $key)
+                        ->count(),
+                ];
+            })
+            ->all();
+
+        $dailyScope = $isSuperuser
+            ? 'All departments'
+            : ($user->role === User::ROLE_MANAGER
+                ? ($user->department?->name ?? 'Your department')
+                : 'Your tickets');
+
         $admin = $isSuperuser
             ? [
                 'users' => User::count(),
@@ -214,6 +261,8 @@ class DashboardController extends Controller
                 'personal' => $personal,
                 'department' => $department,
                 'admin' => $admin,
+                'dailyTickets' => $dailyTickets,
+                'dailyScope' => $dailyScope,
             ],
         ]);
     }

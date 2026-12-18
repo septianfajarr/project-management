@@ -106,7 +106,7 @@ export default function Registrations({ pendingUsers, roles }: RegistrationsProp
                         <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
                             <div className="min-h-0 flex-1 overflow-y-scroll [scrollbar-color:var(--color-brand-600)_var(--color-brand-50)]">
                                 <table className="w-full border-collapse text-left text-sm 2xl:text-[15px] 2xl:[&_td]:py-4 2xl:[&_th]:py-4">
-                                    <thead className="sticky top-0 z-10 bg-slate-100 text-xs uppercase tracking-wide text-slate-700">
+                                    <thead className="sticky top-0 z-10 bg-brand-100 text-xs uppercase tracking-wide text-brand-900">
                                         <tr>
                                             <th scope="col" className="px-4 py-3 font-semibold">Name</th>
                                             <th scope="col" className="px-4 py-3 font-semibold">Username</th>

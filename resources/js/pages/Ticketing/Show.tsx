@@ -99,7 +99,7 @@ export default function Show({ ticket, priorities, can, history, trisco }: Props
         <>
             <Head title={ticket.subject} />
 
-            <AppLayout contentClassName="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 xl:p-8 xl:overflow-hidden">
+            <AppLayout contentClassName="no-scrollbar min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 xl:p-8 xl:overflow-hidden">
                 <div className="flex h-full min-h-0 w-full flex-col gap-4">
                     <div className="flex items-start gap-3">
                         <BackButton href="/tickets" label="Back to tickets" />
@@ -116,7 +116,7 @@ export default function Show({ ticket, priorities, can, history, trisco }: Props
                     </div>
 
                     <div className="grid min-h-0 flex-none gap-4 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:gap-x-5">
-                        <div className="flex min-h-0 flex-col gap-4 xl:overflow-y-auto xl:pr-1">
+                        <div className="no-scrollbar flex min-h-0 flex-col gap-4 xl:overflow-y-auto xl:pr-1">
                             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-brand-900/5">
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                     <h2 className="text-sm font-semibold text-brand-900">Description</h2>
@@ -217,7 +217,7 @@ export default function Show({ ticket, priorities, can, history, trisco }: Props
                             )}
                         </div>
 
-                        <div className="flex min-h-0 flex-col gap-4 xl:overflow-y-auto xl:pr-1">
+                        <div className="no-scrollbar flex min-h-0 flex-col gap-4 xl:overflow-y-auto xl:pr-1">
                             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-brand-900/5">
                                 <h2 className="text-sm font-semibold text-brand-900">Details</h2>
                                 <dl className="mt-3 space-y-2 text-sm">

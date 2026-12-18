@@ -56,11 +56,11 @@ export default function SelectField({
                     title={isFilter ? label : undefined}
                     className={cn(
                         isFilter
-                            ? 'inline-flex h-11 min-w-0 items-center gap-2 rounded-full border border-brand-600 bg-white pl-4 pr-3 text-sm font-medium text-brand-900 outline-none transition hover:border-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900'
-                            : 'select-chevron flex h-11 w-full items-center rounded-full border bg-white pl-4 pr-9 text-left text-sm outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60',
+                            ? 'inline-flex h-11 min-w-0 items-center gap-2 rounded-xl border border-brand-600 bg-white pl-4 pr-3 text-sm font-medium text-brand-900 outline-none transition hover:border-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900 dark:border-slate-500 dark:hover:border-slate-600'
+                            : 'select-chevron flex h-11 w-full items-center rounded-xl border bg-white pl-4 pr-9 text-left text-sm outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60',
                         !isFilter &&
-                            (invalid ? 'border-red-500' : 'border-brand-600 hover:border-brand-900'),
-                        !isFilter && (selected ? 'text-brand-900' : 'italic text-slate-600'),
+                            (invalid ? 'border-red-500' : 'border-brand-600 hover:border-brand-900 dark:border-slate-500 dark:hover:border-slate-600'),
+                        !isFilter && (selected ? 'text-brand-900' : 'italic text-slate-600 dark:text-slate-500'),
                         buttonClassName,
                     )}
                 >
@@ -71,7 +71,7 @@ export default function SelectField({
                 <ListboxOptions
                     anchor="bottom start"
                     transition
-                    className="z-40 max-h-64 w-[var(--button-width)] min-w-44 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1 text-sm text-brand-900 shadow-xl transition duration-150 ease-out [--anchor-gap:0.5rem] data-[closed]:scale-95 data-[closed]:opacity-0"
+                    className="z-40 max-h-64 w-[var(--button-width)] min-w-44 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1 text-sm text-brand-900 shadow-xl transition duration-150 ease-out [--anchor-gap:0.5rem] data-[closed]:scale-95 data-[closed]:opacity-0 dark:border-slate-700"
                 >
                     {options.map((option, index) => (
                         <Fragment key={option.value}>

@@ -125,12 +125,12 @@ class AssetController extends Controller
         $lastRow = max($row - 1, 1);
         $lastColumn = 'O';
 
-        // Header: putih tebal di atas biru TRISCO.
+        // Header: putih tebal di atas hijau Excel.
         $headerRange = "A1:{$lastColumn}1";
         $sheet->getStyle($headerRange)->getFont()->setBold(true)->getColor()->setARGB('FFFFFFFF');
         $sheet->getStyle($headerRange)->getFill()
             ->setFillType(Fill::FILL_SOLID)
-            ->getStartColor()->setARGB('FF003876');
+            ->getStartColor()->setARGB('FF217346');
         $sheet->getStyle($headerRange)->getAlignment()
             ->setHorizontal(Alignment::HORIZONTAL_CENTER)
             ->setVertical(Alignment::VERTICAL_CENTER);
@@ -140,14 +140,14 @@ class AssetController extends Controller
             $dataRange = "A2:{$lastColumn}{$lastRow}";
             $sheet->getStyle($dataRange)->getBorders()->getAllBorders()
                 ->setBorderStyle(Border::BORDER_THIN)
-                ->setColor(new Color('FFD9E8F5'));
+                ->setColor(new Color('FFC6E0D3'));
 
             // Zebra baris supaya data panjang tetap mudah dibaca.
             for ($line = 2; $line <= $lastRow; $line++) {
                 if ($line % 2 === 0) {
                     $sheet->getStyle("A{$line}:{$lastColumn}{$line}")->getFill()
                         ->setFillType(Fill::FILL_SOLID)
-                        ->getStartColor()->setARGB('FFF0F6FC');
+                        ->getStartColor()->setARGB('FFEAF4EE');
                 }
             }
 

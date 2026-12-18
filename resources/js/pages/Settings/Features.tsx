@@ -146,7 +146,7 @@ export default function Features({ users, features, groups, departments, roles }
                     </div>
 
                     <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
-                        <div className="min-h-0 flex-1 overflow-auto">
+                        <div className="no-scrollbar min-h-0 flex-1 overflow-auto">
                             {filtered.length > 0 ? (
                                 <table className="w-full text-left text-sm">
                                     <thead className="sticky top-0 z-10 bg-white">

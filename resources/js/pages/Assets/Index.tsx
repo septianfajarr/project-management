@@ -9,6 +9,7 @@ import Button, { buttonVariants } from '../../components/ui/Button';
 import IconButton from '../../components/ui/IconButton';
 import InfoItem from '../../components/ui/InfoItem';
 import SelectField from '../../components/ui/SelectField';
+import TableFilter from '../../components/ui/TableFilter';
 import { EditIcon, TrashIcon } from '../../components/ui/icons';
 import { formatDate, formatDateTime } from '../../lib/dates';
 import { cardBase, fieldInputClass, inputBase, textareaClass } from '../../lib/styles';
@@ -256,7 +257,7 @@ export default function Index({
         <>
             <Head title="Data asset" />
 
-            <AppLayout contentClassName="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 2xl:p-8 xl:overflow-hidden">
+            <AppLayout contentClassName="no-scrollbar min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 2xl:p-8 xl:overflow-hidden">
                 <div className="flex w-full flex-col gap-2.5 xl:h-full xl:min-h-0">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="flex items-start gap-3">
@@ -294,77 +295,8 @@ export default function Index({
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
                             placeholder="Search asset ID, PIC, IP, MAC, location"
-                            className={`${inputBase} w-full sm:max-w-xs`}
+                            className={`${inputBase} w-full sm:w-72`}
                         />
-
-                        <BoxedSelect
-                            variant="filter"
-                            label="Department"
-                            value={filters.department_id}
-                            onChange={(value) => setFilter('department_id', value)}
-                            options={[
-                                { value: '', label: 'All departments' },
-                                ...departments.map((department) => ({
-                                    value: String(department.id),
-                                    label: department.name,
-                                })),
-                            ]}
-                        />
-
-                        <BoxedSelect
-                            variant="filter"
-                            label="Status"
-                            value={filters.status}
-                            onChange={(value) => setFilter('status', value)}
-                            options={[
-                                { value: '', label: 'All statuses' },
-                                ...statuses.map((status) => ({ value: status, label: status })),
-                            ]}
-                        />
-
-                        <BoxedSelect
-                            variant="filter"
-                            label="Printed"
-                            value={filters.printed}
-                            onChange={(value) => setFilter('printed', value)}
-                            options={[
-                                { value: '', label: 'All printed' },
-                                { value: 'printed', label: 'Printed' },
-                                { value: 'unprinted', label: 'Not printed' },
-                            ]}
-                        />
-
-                        <BoxedSelect
-                            variant="filter"
-                            label="Category"
-                            value={filters.category}
-                            onChange={(value) => setFilter('category', value)}
-                            options={[
-                                { value: '', label: 'All categories' },
-                                ...categories.map((category) => ({
-                                    value: category,
-                                    label: category,
-                                })),
-                            ]}
-                        />
-
-                        <BoxedSelect
-                            variant="filter"
-                            label="Sub category"
-                            value={filters.sub_category}
-                            onChange={(value) => setFilter('sub_category', value)}
-                            options={[
-                                { value: '', label: 'All sub categories' },
-                                ...subCategories.map((subCategory) => ({
-                                    value: subCategory,
-                                    label: subCategory,
-                                })),
-                            ]}
-                        />
-
-                        <Button variant="secondary" onClick={resetFilters}>
-                            Reset
-                        </Button>
 
                         <p className="text-xs text-slate-500">
                             {filteredAssets.length} asset{filteredAssets.length === 1 ? '' : 's'}
@@ -376,20 +308,52 @@ export default function Index({
                             role="region"
                             aria-label="Asset inventory"
                             tabIndex={0}
-                            className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 xl:min-h-0 xl:flex-1 xl:overflow-auto"
+                            className="no-scrollbar overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 xl:min-h-0 xl:flex-1 xl:overflow-auto"
                         >
                             <table className="w-full min-w-[64rem] border-collapse text-left text-sm">
                                 <thead className="sticky top-0 z-20 bg-slate-100 text-xs uppercase tracking-wide text-slate-700">
                                     <tr className="border-b border-slate-200">
                                         <th scope="col" className="whitespace-nowrap px-3 py-1.5 font-semibold">No</th>
-                                        <th scope="col" className="whitespace-nowrap px-3 py-1.5 font-semibold">Category</th>
+                                        <th scope="col" className="whitespace-nowrap px-3 py-1.5 font-semibold">
+                                            <span className="inline-flex items-center">
+                                                Category
+                                                <TableFilter
+                                                    label="Category"
+                                                    value={filters.category}
+                                                    onChange={(value) => setFilter('category', value)}
+                                                    options={[
+                                                        { value: '', label: 'All categories' },
+                                                        ...categories.map((category) => ({
+                                                            value: category,
+                                                            label: category,
+                                                        })),
+                                                    ]}
+                                                />
+                                            </span>
+                                        </th>
                                         <th scope="col" className="whitespace-nowrap px-3 py-1.5 font-semibold">Asset ID</th>
                                         <th scope="col" className="whitespace-nowrap px-3 py-1.5 font-semibold">Location</th>
                                         <th scope="col" className="whitespace-nowrap px-3 py-1.5 font-semibold">PIC</th>
                                         <th scope="col" className="whitespace-nowrap px-3 py-1.5 font-semibold">PIC name</th>
                                         <th scope="col" className="whitespace-nowrap px-3 py-1.5 font-semibold">MAC address</th>
                                         <th scope="col" className="whitespace-nowrap px-3 py-1.5 font-semibold">IP address</th>
-                                        <th scope="col" className="whitespace-nowrap px-3 py-1.5 font-semibold">Status</th>
+                                        <th scope="col" className="whitespace-nowrap px-3 py-1.5 font-semibold">
+                                            <span className="inline-flex items-center">
+                                                Status
+                                                <TableFilter
+                                                    label="Status"
+                                                    value={filters.status}
+                                                    onChange={(value) => setFilter('status', value)}
+                                                    options={[
+                                                        { value: '', label: 'All statuses' },
+                                                        ...statuses.map((status) => ({
+                                                            value: status,
+                                                            label: status,
+                                                        })),
+                                                    ]}
+                                                />
+                                            </span>
+                                        </th>
                                         <th
                                             scope="col"
                                             className="sticky right-0 z-30 bg-slate-100 px-3 py-1.5 text-right font-semibold"
@@ -527,6 +491,7 @@ export default function Index({
                                     onChange={(value) => form.setData('department_id', value)}
                                     options={departmentOptions}
                                     invalid={Boolean(form.errors.department_id)}
+                                    className="mt-1.5"
                                 />
                             </FormField>
 
@@ -611,6 +576,7 @@ export default function Index({
                                     onChange={(value) => form.setData('status', value)}
                                     options={statuses.map((status) => ({ value: status, label: status }))}
                                     invalid={Boolean(form.errors.status)}
+                                    className="mt-1.5"
                                 />
                             </FormField>
 

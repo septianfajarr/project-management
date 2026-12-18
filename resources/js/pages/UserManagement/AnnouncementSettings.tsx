@@ -315,7 +315,7 @@ export default function AnnouncementSettings({
         <>
             <Head title="Ticket notification text" />
 
-            <AppLayout contentClassName="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 2xl:p-8">
+            <AppLayout contentClassName="no-scrollbar min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 2xl:p-8">
                 <div className="flex h-full min-h-0 w-full flex-col gap-3 @container">
                     <div className="flex min-w-0 items-center gap-3">
                         <BackButton href="/settings" label="Back to settings" />
@@ -337,7 +337,7 @@ export default function AnnouncementSettings({
                                     <div
                                         role="group"
                                         aria-label="Notification text"
-                                        className="flex gap-1 rounded-full bg-brand-100/80 p-1"
+                                        className="flex gap-1 rounded-xl bg-brand-100/80 p-1"
                                     >
                                         {fields.map((field) => {
                                             const active = field.key === activeField;

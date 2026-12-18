@@ -95,7 +95,7 @@ export default function RegisterForm({ form }: RegisterFormProps) {
                     strength
                 />
 
-                <Button type="submit" disabled={processing} className="w-full">
+                <Button type="submit" disabled={processing} className="w-full dark:shadow-[0_0_20px_-4px_rgba(34,211,238,0.65)]">
                     {processing ? 'Creating account...' : 'Create account'}
                 </Button>
             </form>

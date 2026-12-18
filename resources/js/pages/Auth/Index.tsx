@@ -73,7 +73,7 @@ export default function Auth({ mode }: AuthProps) {
                 }
                 asideNote={isLogin ? 'Projects / Tickets / Performance' : 'Email / Username / Password'}
             >
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-brand-900/5 sm:p-6">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-brand-900/5 sm:p-6 dark:border-cyan-400/30 dark:shadow-[0_0_36px_-12px_rgba(34,211,238,0.5)]">
                     <AuthModeSwitch mode={mode} />
 
                     <div

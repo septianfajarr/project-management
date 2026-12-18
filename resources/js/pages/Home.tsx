@@ -83,6 +83,14 @@ type DashboardSummary = {
         departments: number;
         departmentsOverview: Array<{ id: number; name: string; projects: number; members: number }>;
     } | null;
+    dailyTickets: Array<{
+        date: string;
+        label: string;
+        day: number;
+        created: number;
+        done: number;
+    }>;
+    dailyScope: string;
 };
 
 type HomeProps = {
@@ -307,8 +315,8 @@ export default function Home({ performance, summary }: HomeProps) {
                         </p>
                     </div>
 
-                    <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto pr-1 [scrollbar-color:var(--color-brand-600)_var(--color-brand-50)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:overflow-hidden">
-                        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="no-scrollbar grid min-h-0 flex-1 gap-3 overflow-y-auto pr-1 lg:grid-rows-[auto_auto_auto_minmax(0,1fr)] lg:overflow-hidden">
+                        <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
                             {isSuperuser ? (
                                 <>
                                     <KpiCard
@@ -378,6 +386,8 @@ export default function Home({ performance, summary }: HomeProps) {
                                 </>
                             )}
                         </div>
+
+                        <DailyTickets days={summary.dailyTickets} scope={summary.dailyScope} />
 
                         {isSuperuser ? (
                             <>
@@ -466,18 +476,18 @@ function KpiCard({
         <>
             <div className="flex items-start justify-between gap-2">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</p>
-                <span aria-hidden="true" className={`mt-1 size-2 shrink-0 rounded-full ${dotTone}`} />
+                <span aria-hidden="true" className={`mt-0.5 size-1.5 shrink-0 rounded-full ${dotTone}`} />
             </div>
-            <div className="mt-2 flex flex-wrap items-baseline gap-2">
-                <p className="text-2xl font-semibold tabular-nums text-slate-900">{value}</p>
-                <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${chipTone}`}>
+            <div className="mt-1 flex flex-wrap items-baseline gap-2">
+                <p className="text-xl font-semibold tabular-nums text-slate-900">{value}</p>
+                <span className={`inline-flex rounded-full px-1.5 py-0.5 text-[10px] font-medium ring-1 ${chipTone}`}>
                     {note}
                 </span>
             </div>
         </>
     );
 
-    const kpiCardClass = `${cardBase} p-3`;
+    const kpiCardClass = `${cardBase} px-3 py-2`;
 
     return href ? (
         <Link
@@ -488,6 +498,149 @@ function KpiCard({
         </Link>
     ) : (
         <div className={kpiCardClass}>{content}</div>
+    );
+}
+
+/** Kurva halus (Catmull-Rom ke bezier) untuk grafik harian. */
+function curvePath(points: Array<[number, number]>): string {
+    if (points.length === 0) {
+        return '';
+    }
+
+    if (points.length === 1) {
+        return `M${points[0][0]} ${points[0][1]}`;
+    }
+
+    let path = `M${points[0][0]} ${points[0][1]}`;
+
+    for (let index = 0; index < points.length - 1; index++) {
+        const p0 = points[index - 1] ?? points[index];
+        const p1 = points[index];
+        const p2 = points[index + 1];
+        const p3 = points[index + 2] ?? p2;
+        const cp1x = p1[0] + (p2[0] - p0[0]) / 6;
+        const cp1y = p1[1] + (p2[1] - p0[1]) / 6;
+        const cp2x = p2[0] - (p3[0] - p1[0]) / 6;
+        const cp2y = p2[1] - (p3[1] - p1[1]) / 6;
+
+        path += ` C${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+    }
+
+    return path;
+}
+
+function DailyTickets({
+    days,
+    scope,
+}: {
+    days: DashboardSummary['dailyTickets'];
+    scope: string;
+}) {
+    const width = 640;
+    const height = 120;
+    const padX = 6;
+    const padY = 14;
+    const baseline = height - padY;
+    const max = Math.max(1, ...days.map((day) => Math.max(day.done, day.created)));
+    const stepX = (width - padX * 2) / Math.max(1, days.length - 1);
+    const point = (value: number, index: number): [number, number] => [
+        padX + index * stepX,
+        baseline - (value / max) * (height - padY * 2),
+    ];
+    const donePoints = days.map((day, index) => point(day.done, index));
+    const createdPoints = days.map((day, index) => point(day.created, index));
+    const doneLine = curvePath(donePoints);
+    const createdLine = curvePath(createdPoints);
+    const doneArea = `${doneLine} L ${donePoints[donePoints.length - 1][0]} ${baseline} L ${donePoints[0][0]} ${baseline} Z`;
+    const summaryText = days
+        .map((day) => `${day.label} ${day.day}: ${day.done} done, ${day.created} new`)
+        .join('; ');
+    const totalDone = days.reduce((sum, day) => sum + day.done, 0);
+    const totalCreated = days.reduce((sum, day) => sum + day.created, 0);
+
+    return (
+        <SectionCard title="Daily ticket performance" description={`${scope} · last 7 days`}>
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
+                <span className="inline-flex items-center gap-1.5">
+                    <span aria-hidden="true" className="size-2 rounded-full bg-brand-600" />
+                    Done <span className="font-semibold tabular-nums text-slate-900">{totalDone}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                    <span aria-hidden="true" className="size-2 rounded-full bg-slate-300" />
+                    New <span className="font-semibold tabular-nums text-slate-900">{totalCreated}</span>
+                </span>
+            </div>
+
+            <svg
+                viewBox={`0 0 ${width} ${height}`}
+                preserveAspectRatio="none"
+                role="img"
+                aria-label={`Daily ticket performance. ${summaryText}`}
+                className="mt-2 h-20 w-full overflow-visible"
+            >
+                {[0.5, 1].map((ratio) => (
+                    <line
+                        key={ratio}
+                        x1={padX}
+                        x2={width - padX}
+                        y1={baseline - ratio * (height - padY * 2)}
+                        y2={baseline - ratio * (height - padY * 2)}
+                        stroke="currentColor"
+                        className="text-slate-200"
+                        strokeDasharray="4 6"
+                        vectorEffect="non-scaling-stroke"
+                    />
+                ))}
+
+                <path d={doneArea} fill="var(--color-brand-600)" opacity="0.12" />
+                <path
+                    d={createdLine}
+                    fill="none"
+                    stroke="currentColor"
+                    className="text-slate-300 dark:text-slate-500"
+                    strokeWidth="2"
+                    strokeDasharray="4 4"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                />
+                <path
+                    d={doneLine}
+                    fill="none"
+                    stroke="var(--color-brand-600)"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                />
+                <line
+                    x1={padX}
+                    x2={width - padX}
+                    y1={baseline}
+                    y2={baseline}
+                    stroke="currentColor"
+                    className="text-slate-200"
+                    vectorEffect="non-scaling-stroke"
+                />
+
+                {days.map((day, index) => (
+                    <rect
+                        key={day.date}
+                        x={padX + index * stepX - stepX / 2}
+                        y={0}
+                        width={stepX}
+                        height={height}
+                        fill="transparent"
+                    >
+                        <title>{`${day.label} ${day.day}: ${day.done} done, ${day.created} new`}</title>
+                    </rect>
+                ))}
+            </svg>
+
+            <div className="mt-1 grid grid-cols-7 gap-1.5 text-center text-[10px] uppercase tracking-wide text-slate-500">
+                {days.map((day) => (
+                    <span key={day.date} className="min-w-0 truncate">{day.label}</span>
+                ))}
+            </div>
+        </SectionCard>
     );
 }
 
@@ -788,7 +941,7 @@ function TicketTable({ tickets }: { tickets: DashboardSummary['personal']['assig
             }
         >
             {tickets.length > 0 ? (
-                <div className="mt-4 overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+                <div className="no-scrollbar mt-4 overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                     <table className="w-full min-w-[32rem] text-left text-sm">
                         <thead>
                             <tr className="text-xs uppercase tracking-wide text-slate-500">
@@ -839,7 +992,7 @@ function TaskTable({ tasks }: { tasks: DashboardSummary['personal']['assignedTas
                 </Link>
             }
         >
-            <div className="mt-4 overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+            <div className="no-scrollbar mt-4 overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                 <table className="w-full min-w-[32rem] text-left text-sm">
                     <thead>
                         <tr className="text-xs uppercase tracking-wide text-slate-500">
@@ -876,7 +1029,7 @@ function TeamTable({ users }: { users: PerformanceSummary['users'] }) {
                 </Link>
             }
         >
-            <div className="mt-4 overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+            <div className="no-scrollbar mt-4 overflow-x-auto lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                 <table className="w-full min-w-[30rem] text-left text-sm">
                     <thead>
                         <tr className="text-xs uppercase tracking-wide text-slate-500">

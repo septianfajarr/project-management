@@ -38,7 +38,7 @@ export default function Index({ period, summary }: Props) {
                     <div
                         role="group"
                         aria-label="Performance period"
-                        className="flex w-fit gap-1 rounded-full border border-slate-200 bg-white p-1"
+                        className="flex w-fit gap-1 rounded-xl border border-slate-200 bg-white p-1"
                     >
                         {PERIODS.map(([key, label]) => (
                             <button
@@ -97,9 +97,9 @@ export default function Index({ period, summary }: Props) {
                             <p className="text-xs text-slate-700">{summary.users.length} user(s)</p>
                         </div>
 
-                        <div className="min-h-0 flex-1 overflow-auto [scrollbar-color:var(--color-brand-600)_var(--color-brand-50)]">
+                        <div className="no-scrollbar min-h-0 flex-1 overflow-auto">
                             <table className="w-full min-w-[980px] border-collapse text-left text-sm">
-                                <thead className="sticky top-0 z-10 bg-slate-100 text-xs uppercase tracking-wide text-slate-700">
+                                <thead className="sticky top-0 z-10 bg-brand-100 text-xs uppercase tracking-wide text-brand-900">
                                     <tr>
                                         <th scope="col" className="px-4 py-3 font-semibold">User</th>
                                         <th scope="col" className="px-4 py-3 font-semibold">Department</th>

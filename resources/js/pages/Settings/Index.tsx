@@ -73,7 +73,7 @@ export default function Index({ settings }: Props) {
                         </p>
                     </div>
 
-                    <div className="min-h-0 flex-1 overflow-y-auto">
+                    <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
                         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                             {settings.map((setting) => (
                                 <li key={setting.key}>

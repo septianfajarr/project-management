@@ -115,6 +115,42 @@ class DashboardTest extends TestCase
                 ->where('summary.personal.activity.averageResolutionHours', 24));
     }
 
+    public function test_daily_ticket_performance_is_scoped_by_role(): void
+    {
+        $it = Department::create(['name' => 'IT']);
+        $qa = Department::create(['name' => 'Quality Assurance']);
+        $manager = User::factory()->create(['role' => User::ROLE_MANAGER, 'department_id' => $it->id]);
+        $staff = User::factory()->create(['role' => User::ROLE_STAFF, 'department_id' => $it->id]);
+        $other = User::factory()->create(['role' => User::ROLE_STAFF, 'department_id' => $qa->id]);
+        $superuser = User::factory()->superuser()->create();
+
+        $this->ticket($staff, $it, Ticket::STATUS_DONE);
+        $this->ticket($other, $qa, Ticket::STATUS_DONE);
+        $this->ticket($staff, $it, Ticket::STATUS_REQUEST);
+
+        // Index 6 adalah hari ini (Asia/Jakarta).
+        $this->actingAs($superuser)
+            ->get('/')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('summary.dailyTickets.6.done', 2)
+                ->where('summary.dailyTickets.6.created', 3)
+                ->where('summary.dailyScope', 'All departments'));
+
+        $this->actingAs($manager)
+            ->get('/')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('summary.dailyTickets.6.done', 1)
+                ->where('summary.dailyTickets.6.created', 2)
+                ->where('summary.dailyScope', 'IT'));
+
+        $this->actingAs($staff)
+            ->get('/')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('summary.dailyTickets.6.done', 1)
+                ->where('summary.dailyTickets.6.created', 2)
+                ->where('summary.dailyScope', 'Your tickets'));
+    }
+
     private function project(User $creator, Department $department): Project
     {
         return Project::create([

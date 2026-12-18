@@ -23,7 +23,7 @@ export default function AuthLayout({ headline, description, asideNote, children 
             <main className="min-h-dvh bg-slate-50 text-brand-900 xl:grid xl:h-dvh xl:grid-cols-2 xl:grid-rows-[minmax(0,1fr)] xl:overflow-hidden">
                 <section
                     aria-label="Product information"
-                    className="relative hidden flex-col overflow-hidden bg-gradient-to-br from-brand-900 via-brand-900 to-brand-600 px-6 py-5 text-white sm:px-8 xl:flex xl:px-16 xl:py-12"
+                    className="relative hidden flex-col overflow-hidden bg-gradient-to-br from-brand-900 via-brand-900 to-brand-600 px-6 py-5 text-white sm:px-8 xl:flex xl:px-16 xl:py-12 dark:border-r dark:border-cyan-400/30"
                 >
                     {authPhotos.length > 0 && (
                         <>
@@ -49,7 +49,7 @@ export default function AuthLayout({ headline, description, asideNote, children 
                 >
                     <div className="my-auto w-full max-w-md xl:max-w-lg">
                         <div className="mb-4 flex justify-center lg:mb-5">
-                            <TriscoLogo className="h-16 w-auto -translate-x-0.5 lg:h-20 lg:-translate-x-1" />
+                            <TriscoLogo className="h-16 w-auto -translate-x-0.5 dark:drop-shadow-[0_0_14px_rgba(34,211,238,0.4)] lg:h-20 lg:-translate-x-1" />
                         </div>
 
                         {children}

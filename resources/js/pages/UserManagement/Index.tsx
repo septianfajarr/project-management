@@ -166,7 +166,7 @@ export default function Index({ pageTitle, backHref, users, departments, divisio
                             <div
                                 role="group"
                                 aria-label="User control sections"
-                                className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full border border-slate-200 bg-white p-1"
+                                className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1"
                             >
                                 {tabs.map(([key, label]) => (
                                     <button
@@ -603,12 +603,12 @@ function UsersPanel({ users, departments, roles, statuses, onEdit, onResetPasswo
             </div>
 
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
-                <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-scroll [scrollbar-color:var(--color-brand-600)_var(--color-brand-50)]">
+                <div ref={scrollRef} className="min-h-0 flex-1 no-scrollbar overflow-y-auto">
                     <table className="w-full border-collapse text-left text-sm 2xl:text-[15px] 2xl:[&_td]:py-4 2xl:[&_th]:py-4">
-                        <thead className="sticky top-0 z-10 bg-slate-100 text-xs uppercase tracking-wide text-slate-700">
+                        <thead className="sticky top-0 z-10 bg-brand-100 text-xs uppercase tracking-wide text-brand-900">
                             <tr>
                                 {canManage && (
-                                    <th scope="col" className="w-12 px-4 py-3">
+                                    <th scope="col" className="w-12 px-3 py-2">
                                         <input
                                             type="checkbox"
                                             checked={allSelected}
@@ -621,7 +621,7 @@ function UsersPanel({ users, departments, roles, statuses, onEdit, onResetPasswo
                                         />
                                     </th>
                                 )}
-                                <th scope="col" className="px-4 py-3 font-semibold">
+                                <th scope="col" className="px-3 py-2 font-semibold">
                                     <span className="inline-flex items-center">
                                         User
                                         <ColumnFilter
@@ -636,7 +636,7 @@ function UsersPanel({ users, departments, roles, statuses, onEdit, onResetPasswo
                                         />
                                     </span>
                                 </th>
-                                <th scope="col" className="px-4 py-3 font-semibold">
+                                <th scope="col" className="px-3 py-2 font-semibold">
                                     <span className="inline-flex items-center">
                                         Department / Division
                                         <ColumnFilter
@@ -648,7 +648,7 @@ function UsersPanel({ users, departments, roles, statuses, onEdit, onResetPasswo
                                         />
                                     </span>
                                 </th>
-                                <th scope="col" className="px-4 py-3 font-semibold">
+                                <th scope="col" className="px-3 py-2 font-semibold">
                                     <span className="inline-flex items-center">
                                         Role
                                         <ColumnFilter
@@ -660,7 +660,7 @@ function UsersPanel({ users, departments, roles, statuses, onEdit, onResetPasswo
                                         />
                                     </span>
                                 </th>
-                                <th scope="col" className="px-4 py-3 font-semibold">
+                                <th scope="col" className="px-3 py-2 font-semibold">
                                     <span className="inline-flex items-center">
                                         Status
                                         <ColumnFilter
@@ -673,7 +673,7 @@ function UsersPanel({ users, departments, roles, statuses, onEdit, onResetPasswo
                                     </span>
                                 </th>
                                 {canManage && (
-                                    <th scope="col" className="px-4 py-3 text-right font-semibold">
+                                    <th scope="col" className="px-3 py-2 text-right font-semibold">
                                         Actions
                                     </th>
                                 )}
@@ -683,7 +683,7 @@ function UsersPanel({ users, departments, roles, statuses, onEdit, onResetPasswo
                             {visible.map((user) => (
                                 <tr key={user.id} className="transition hover:bg-slate-100/60">
                                     {canManage && (
-                                        <td className="px-4 py-3">
+                                        <td className="px-3 py-2">
                                             <input
                                                 type="checkbox"
                                                 checked={selected.includes(user.id)}
@@ -693,7 +693,7 @@ function UsersPanel({ users, departments, roles, statuses, onEdit, onResetPasswo
                                             />
                                         </td>
                                     )}
-                                    <td className="px-4 py-3">
+                                    <td className="px-3 py-2">
                                         <button
                                             type="button"
                                             onClick={() => setInfoUser(user)}
@@ -702,18 +702,18 @@ function UsersPanel({ users, departments, roles, statuses, onEdit, onResetPasswo
                                             {user.name}
                                         </button>
                                     </td>
-                                    <td className="px-4 py-3">
+                                    <td className="px-3 py-2">
                                         <p>{user.department ?? 'Unassigned'}</p>
                                         <p className="text-xs text-slate-700">{user.division ?? 'No division'}</p>
                                     </td>
-                                    <td className="px-4 py-3">
+                                    <td className="px-3 py-2">
                                         <RoleBadge role={user.role} />
                                     </td>
-                                    <td className="px-4 py-3">
+                                    <td className="px-3 py-2">
                                         <StatusBadge status={user.status} />
                                     </td>
                                     {canManage && (
-                                        <td className="px-4 py-3">
+                                        <td className="px-3 py-2">
                                             <div className="flex justify-end gap-1">
                                                 <IconButton label={`Edit ${user.name}`} onClick={() => onEdit(user)}>
                                                     <EditIcon />
@@ -749,7 +749,7 @@ function UsersPanel({ users, departments, roles, statuses, onEdit, onResetPasswo
                     )}
 
                     {filtered.length > 0 && visibleCount >= filtered.length && (
-                        <p className="px-4 py-3 text-center text-xs text-slate-700">All users loaded.</p>
+                        <p className="px-3 py-2 text-center text-xs text-slate-700">All users loaded.</p>
                     )}
                 </div>
             </div>
@@ -789,21 +789,21 @@ function DepartmentsPanel({ departments, onEdit, onDelete }: DepartmentsPanelPro
             </div>
 
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
-                <div className="min-h-0 flex-1 overflow-y-scroll [scrollbar-color:var(--color-brand-600)_var(--color-brand-50)]">
+                <div className="min-h-0 flex-1 no-scrollbar overflow-y-auto">
                     <table className="w-full border-collapse text-left text-sm 2xl:text-[15px] 2xl:[&_td]:py-4 2xl:[&_th]:py-4">
-                        <thead className="sticky top-0 z-10 bg-slate-100 text-xs uppercase tracking-wide text-slate-700">
+                        <thead className="sticky top-0 z-10 bg-brand-100 text-xs uppercase tracking-wide text-brand-900">
                             <tr>
-                                <th scope="col" className="px-4 py-3 font-semibold">Department</th>
-                                <th scope="col" className="px-4 py-3 font-semibold">Divisions</th>
-                                <th scope="col" className="px-4 py-3 font-semibold">Users</th>
-                                <th scope="col" className="px-4 py-3 text-right font-semibold">Actions</th>
+                                <th scope="col" className="px-3 py-2 font-semibold">Department</th>
+                                <th scope="col" className="px-3 py-2 font-semibold">Divisions</th>
+                                <th scope="col" className="px-3 py-2 text-right font-semibold">Users</th>
+                                <th scope="col" className="px-3 py-2 text-right font-semibold">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-brand-100">
                             {filtered.map((department) => (
                                 <tr key={department.id} className="transition hover:bg-slate-100/60">
-                                    <td className="px-4 py-3 font-medium">{department.name}</td>
-                                    <td className="px-4 py-3">
+                                    <td className="px-3 py-2 font-medium">{department.name}</td>
+                                    <td className="px-3 py-2">
                                         <div className="flex flex-wrap gap-1">
                                             {department.divisions.length > 0 ? (
                                                 <>
@@ -821,8 +821,8 @@ function DepartmentsPanel({ departments, onEdit, onDelete }: DepartmentsPanelPro
                                             )}
                                         </div>
                                     </td>
-                                    <td className="px-4 py-3">{department.usersCount}</td>
-                                    <td className="px-4 py-3">
+                                    <td className="px-3 py-2">{department.usersCount}</td>
+                                    <td className="px-3 py-2">
                                         <div className="flex justify-end gap-1">
                                             <IconButton label={`Edit ${department.name}`} onClick={() => onEdit(department)}>
                                                 <EditIcon />
@@ -890,23 +890,23 @@ function DivisionsPanel({ divisions, departments, onEdit, onDelete }: DivisionsP
             </div>
 
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
-                <div className="min-h-0 flex-1 overflow-y-scroll [scrollbar-color:var(--color-brand-600)_var(--color-brand-50)]">
+                <div className="min-h-0 flex-1 no-scrollbar overflow-y-auto">
                     <table className="w-full border-collapse text-left text-sm 2xl:text-[15px] 2xl:[&_td]:py-4 2xl:[&_th]:py-4">
-                        <thead className="sticky top-0 z-10 bg-slate-100 text-xs uppercase tracking-wide text-slate-700">
+                        <thead className="sticky top-0 z-10 bg-brand-100 text-xs uppercase tracking-wide text-brand-900">
                             <tr>
-                                <th scope="col" className="px-4 py-3 font-semibold">Division</th>
-                                <th scope="col" className="px-4 py-3 font-semibold">Department</th>
-                                <th scope="col" className="px-4 py-3 font-semibold">Users</th>
-                                <th scope="col" className="px-4 py-3 text-right font-semibold">Actions</th>
+                                <th scope="col" className="px-3 py-2 font-semibold">Division</th>
+                                <th scope="col" className="px-3 py-2 font-semibold">Department</th>
+                                <th scope="col" className="px-3 py-2 text-right font-semibold">Users</th>
+                                <th scope="col" className="px-3 py-2 text-right font-semibold">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-brand-100">
                             {filtered.map((division) => (
                                 <tr key={division.id} className="transition hover:bg-slate-100/60">
-                                    <td className="px-4 py-3 font-medium">{division.name}</td>
-                                    <td className="px-4 py-3">{division.department ?? 'Unassigned'}</td>
-                                    <td className="px-4 py-3">{division.usersCount}</td>
-                                    <td className="px-4 py-3">
+                                    <td className="px-3 py-2 font-medium">{division.name}</td>
+                                    <td className="px-3 py-2">{division.department ?? 'Unassigned'}</td>
+                                    <td className="px-3 py-2">{division.usersCount}</td>
+                                    <td className="px-3 py-2">
                                         <div className="flex justify-end gap-1">
                                             <IconButton label={`Edit ${division.name}`} onClick={() => onEdit(division)}>
                                                 <EditIcon />
@@ -1016,29 +1016,29 @@ function ActivityPanel({ logs }: { logs: ActivityLogRow[] }) {
             </div>
 
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-brand-900/5">
-                <div className="min-h-0 flex-1 overflow-y-scroll [scrollbar-color:var(--color-brand-600)_var(--color-brand-50)]">
+                <div className="min-h-0 flex-1 no-scrollbar overflow-y-auto">
                     <table className="w-full border-collapse text-left text-sm 2xl:text-[15px] 2xl:[&_td]:py-4 2xl:[&_th]:py-4">
-                        <thead className="sticky top-0 z-10 bg-slate-100 text-xs uppercase tracking-wide text-slate-700">
+                        <thead className="sticky top-0 z-10 bg-brand-100 text-xs uppercase tracking-wide text-brand-900">
                             <tr>
-                                <th scope="col" className="px-4 py-3 font-semibold">Time</th>
-                                <th scope="col" className="px-4 py-3 font-semibold">Actor</th>
-                                <th scope="col" className="px-4 py-3 font-semibold">Action</th>
-                                <th scope="col" className="px-4 py-3 font-semibold">Description</th>
+                                <th scope="col" className="px-3 py-2 font-semibold">Time</th>
+                                <th scope="col" className="px-3 py-2 font-semibold">Actor</th>
+                                <th scope="col" className="px-3 py-2 font-semibold">Action</th>
+                                <th scope="col" className="px-3 py-2 font-semibold">Description</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-brand-100">
                             {filtered.map((log) => (
                                 <tr key={log.id} className="transition hover:bg-slate-100/60">
-                                    <td className="whitespace-nowrap px-4 py-3 text-slate-700">
+                                    <td className="whitespace-nowrap px-3 py-2 text-slate-700">
                                         {formatDateTime(log.createdAt)}
                                     </td>
-                                    <td className="px-4 py-3">{log.actor}</td>
-                                    <td className="px-4 py-3">
+                                    <td className="px-3 py-2">{log.actor}</td>
+                                    <td className="px-3 py-2">
                                         <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-brand-900 ring-1 ring-brand-100">
                                             {log.action}
                                         </span>
                                     </td>
-                                    <td className="px-4 py-3">{log.description}</td>
+                                    <td className="px-3 py-2">{log.description}</td>
                                 </tr>
                             ))}
                         </tbody>

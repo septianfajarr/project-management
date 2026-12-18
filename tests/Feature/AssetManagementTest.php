@@ -195,6 +195,8 @@ class AssetManagementTest extends TestCase
         $this->assertSame('Asset Id', $sheet->getCell('F1')->getValue());
         $this->assertSame('EDP-AST-COM-029', $sheet->getCell('F2')->getValue());
         $this->assertSame('Computer', $sheet->getCell('B2')->getValue());
+        // Header Excel memakai hijau Excel, bukan biru brand.
+        $this->assertSame('FF217346', $sheet->getStyle('A1')->getFill()->getStartColor()->getARGB());
 
         unlink($path);
     }

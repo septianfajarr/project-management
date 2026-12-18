@@ -25,7 +25,7 @@
 @layer base {
     input::placeholder,
     textarea::placeholder {
-        color: #475569;
+        color: var(--color-slate-500);
         font-style: italic;
         opacity: 1;
     }
@@ -113,6 +113,15 @@
     .no-scrollbar::-webkit-scrollbar {
         display: none;
     }
+}
+
+/* Semua tombol dan link bergaya tombol memakai sudut kotak, bukan pill.
+   Ditaruh tanpa @layer agar menang atas utility rounded-full. */
+button.rounded-full,
+a.rounded-full,
+[role='button'].rounded-full,
+[role='tab'].rounded-full {
+    border-radius: 0.75rem;
 }
 
 @keyframes loading-spin {

@@ -401,7 +401,7 @@ export default function Show({
                                             </span>
                                         </div>
 
-                                        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2 [scrollbar-color:var(--color-brand-600)_var(--color-brand-50)]">
+                                        <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
                                             {columnTasks.map((task) => (
                                                 <article
                                                     key={task.id}

@@ -78,7 +78,7 @@ export default function Modal({
                                         onClick={onClose}
                                         aria-label="Close dialog"
                                         title="Close dialog"
-                                        className="grid size-11 place-items-center rounded-full text-brand-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900"
+                                        className="grid size-11 place-items-center rounded-xl text-brand-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900"
                                     >
                                         <CloseIcon className="size-5" />
                                     </button>

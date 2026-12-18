@@ -900,12 +900,12 @@ export default function Queue({
                                     Requests{' '}
                                     <strong className="tabular-nums text-brand-900">{stats.request}</strong>
                                 </span>
-                                <span aria-hidden="true" className="text-slate-300">|</span>
+                                <span aria-hidden="true" className="text-slate-300 dark:text-slate-500">|</span>
                                 <span className="whitespace-nowrap">
                                     In progress{' '}
                                     <strong className="tabular-nums text-amber-800">{stats.progress}</strong>
                                 </span>
-                                <span aria-hidden="true" className="text-slate-300">|</span>
+                                <span aria-hidden="true" className="text-slate-300 dark:text-slate-500">|</span>
                                 <span className="whitespace-nowrap">
                                     Hold <strong className="tabular-nums text-red-700">{stats.hold}</strong>
                                 </span>

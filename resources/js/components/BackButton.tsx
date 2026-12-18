@@ -11,7 +11,7 @@ export default function BackButton({ href, label = 'Go back' }: BackButtonProps)
             href={href}
             aria-label={label}
             title={label}
-            className="grid size-11 shrink-0 place-items-center rounded-full text-brand-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900"
+            className="grid size-11 shrink-0 place-items-center rounded-xl text-brand-900 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900"
         >
             <svg
                 aria-hidden="true"
