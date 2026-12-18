@@ -5,6 +5,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
+        <link rel="icon" type="image/png" href="/images/trisco/trisco-mark.png">
+        <link rel="apple-touch-icon" href="/images/trisco/trisco-mark.png">
+
         <script>
             (() => {
                 // Default terang. Mode gelap hanya aktif jika dipilih lewat toggle.
