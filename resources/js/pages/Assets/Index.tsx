@@ -266,40 +266,40 @@ export default function Index({
                         title="Data asset"
                         description="IT asset inventory"
                         backHref="/settings"
-                        actions={
+                        toolbar={
                             <>
-                                <a
-                                    href={exportUrl}
-                                    className={buttonVariants({ variant: 'secondary', size: 'md' })}
-                                >
-                                    <DownloadIcon />
-                                    Export Excel
-                                </a>
-                                <Button onClick={openCreate}>
-                                    <PlusIcon />
-                                    Create new asset
-                                </Button>
+                                <label htmlFor="asset-search" className="sr-only">
+                                    Search assets
+                                </label>
+                                <input
+                                    id="asset-search"
+                                    type="search"
+                                    value={query}
+                                    onChange={(event) => setQuery(event.target.value)}
+                                    placeholder="Search asset ID, PIC, IP, MAC, location"
+                                    className={`${inputBase} w-full sm:w-72`}
+                                />
+
+                                <p className="text-xs text-slate-500">
+                                    {filteredAssets.length} asset{filteredAssets.length === 1 ? '' : 's'}
+                                </p>
+
+                                <div className="ml-auto flex flex-wrap items-center gap-2">
+                                    <a
+                                        href={exportUrl}
+                                        className={buttonVariants({ variant: 'secondary', size: 'md' })}
+                                    >
+                                        <DownloadIcon />
+                                        Export Excel
+                                    </a>
+                                    <Button onClick={openCreate}>
+                                        <PlusIcon />
+                                        Create new asset
+                                    </Button>
+                                </div>
                             </>
                         }
                     />
-
-                    <div className="flex flex-wrap items-center gap-2">
-                        <label htmlFor="asset-search" className="sr-only">
-                            Search assets
-                        </label>
-                        <input
-                            id="asset-search"
-                            type="search"
-                            value={query}
-                            onChange={(event) => setQuery(event.target.value)}
-                            placeholder="Search asset ID, PIC, IP, MAC, location"
-                            className={`${inputBase} w-full sm:w-72`}
-                        />
-
-                        <p className="text-xs text-slate-500">
-                            {filteredAssets.length} asset{filteredAssets.length === 1 ? '' : 's'}
-                        </p>
-                    </div>
 
                     <section className={`${cardBase} xl:flex xl:min-h-0 xl:flex-1 xl:flex-col xl:overflow-hidden`}>
                         <div

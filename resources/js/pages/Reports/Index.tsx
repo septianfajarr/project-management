@@ -73,68 +73,69 @@ export default function Index({ module, period, total, breakdown, recent, scope,
                     <PageHeader
                         title="Reports"
                         description="Daily, monthly, and yearly activity for tickets and security, with a custom date range for projects."
-                        actions={
+                        titleAdornment={
                             <span className="rounded-full bg-white px-3 py-1.5 text-xs font-medium text-brand-900 ring-1 ring-brand-100">
                                 {scope}
                             </span>
                         }
-                    />
-
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div
-                            role="group"
-                            aria-label="Report module"
-                            className="flex w-fit gap-1 rounded-xl border border-slate-200 bg-white p-1"
-                        >
-                            {MODULES.map(([key, label]) => (
-                                <button
-                                    key={key}
-                                    type="button"
-                                    aria-pressed={module === key}
-                                    onClick={() => visit(key, period)}
-                                    className={`rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900 ${
-                                        module === key
-                                            ? 'bg-brand-900 text-white shadow-sm'
-                                            : 'text-brand-900 hover:bg-slate-100'
-                                    }`}
+                        toolbar={
+                            <>
+                                <div
+                                    role="group"
+                                    aria-label="Report module"
+                                    className="flex w-fit gap-1 rounded-xl border border-slate-200 bg-white p-1"
                                 >
-                                    {label}
-                                </button>
-                            ))}
-                        </div>
+                                    {MODULES.map(([key, label]) => (
+                                        <button
+                                            key={key}
+                                            type="button"
+                                            aria-pressed={module === key}
+                                            onClick={() => visit(key, period)}
+                                            className={`rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900 ${
+                                                module === key
+                                                    ? 'bg-brand-900 text-white shadow-sm'
+                                                    : 'text-brand-900 hover:bg-slate-100'
+                                            }`}
+                                        >
+                                            {label}
+                                        </button>
+                                    ))}
+                                </div>
 
-                        {module !== 'project' ? (
-                            <div
-                                role="group"
-                                aria-label="Report period"
-                                className="flex w-fit gap-1 rounded-xl border border-slate-200 bg-white p-1"
-                            >
-                                {PERIODS.map(([key, label]) => (
-                                    <button
-                                        key={key}
-                                        type="button"
-                                        aria-pressed={period === key}
-                                        onClick={() => visit(module, key)}
-                                        className={`rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900 ${
-                                            period === key
-                                                ? 'bg-brand-900 text-white shadow-sm'
-                                                : 'text-brand-900 hover:bg-slate-100'
-                                        }`}
+                                {module !== 'project' ? (
+                                    <div
+                                        role="group"
+                                        aria-label="Report period"
+                                        className="flex w-fit gap-1 rounded-xl border border-slate-200 bg-white p-1"
                                     >
-                                        {label}
-                                    </button>
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="flex flex-wrap items-center gap-2">
-                                <label htmlFor="report-from" className="text-xs font-medium text-slate-700">From</label>
-                                <input id="report-from" type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} className={`${inputBase} px-3`} />
-                                <label htmlFor="report-to" className="text-xs font-medium text-slate-700">To</label>
-                                <input id="report-to" type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} className={`${inputBase} px-3`} />
-                                <Button type="button" onClick={() => visit('project', period, fromDate, toDate)}>Apply</Button>
-                            </div>
-                        )}
-                    </div>
+                                        {PERIODS.map(([key, label]) => (
+                                            <button
+                                                key={key}
+                                                type="button"
+                                                aria-pressed={period === key}
+                                                onClick={() => visit(module, key)}
+                                                className={`rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-900 ${
+                                                    period === key
+                                                        ? 'bg-brand-900 text-white shadow-sm'
+                                                        : 'text-brand-900 hover:bg-slate-100'
+                                                }`}
+                                            >
+                                                {label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <label htmlFor="report-from" className="text-xs font-medium text-slate-700">From</label>
+                                        <input id="report-from" type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} className={`${inputBase} w-auto px-3`} />
+                                        <label htmlFor="report-to" className="text-xs font-medium text-slate-700">To</label>
+                                        <input id="report-to" type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} className={`${inputBase} w-auto px-3`} />
+                                        <Button type="button" onClick={() => visit('project', period, fromDate, toDate)}>Apply</Button>
+                                    </div>
+                                )}
+                            </>
+                        }
+                    />
 
                     <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
                         <div className="flex min-h-0 flex-col gap-4">
